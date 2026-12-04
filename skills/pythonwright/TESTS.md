@@ -8,6 +8,12 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261204-3 · 2026-12-04 · claude -p, sonnet · Windows 11 · 7/7
+- action-1 rewritten after an independent judge ruled the old prompt a valid one-liner (rule 1 asks for a file only past one line). New prompt needs parse, filter, aggregate and a summary.json. Runner `evals/run_case.py` (the old `evals-results/run_ab.py` was gitignored and lost with its worktree).
+- action-1: fired 3/3; .py 3/3 with, 3/3 without; summary.json right 3/3 both; failed calls 0.3 vs 0.7; 29 s vs 71 s; $0.29 both.
+- Worth verdict: KEEP. The skill fires when it should, never on decoys, and cuts failed calls and wall time in every action and outcome case; it does not change answer correctness.
+- led to: none
+
 ### T-20261204-2 · 2026-12-04 · claude -p, sonnet · Windows 11 · 6/7
 - After C-20261204-2 (description reworded). Runs in `evals-results/ab4`, `ab5`.
 - action-1 · action · trigger-miss (partial) · fired 3/6, .py evidence 3/6 with vs 2/6 without. Failed calls 0.0 vs 1.0 (ab4). Most one-liners in either arm succeed, so the .py-file check barely separates the arms.

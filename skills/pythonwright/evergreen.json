@@ -1,103 +1,101 @@
 {
-  "evergreen": "1.0",
-  "name": "pythonwright",
-  "kind": "skill",
-  "main": "SKILL.md",
-  "files": {
-    "research": "RESEARCH.md",
-    "changelog": "CHANGELOG.md",
-    "learnings": "LEARNINGS.md",
-    "tests": "TESTS.md"
+ "evergreen": "1.0",
+ "name": "pythonwright",
+ "kind": "skill",
+ "main": "SKILL.md",
+ "files": {
+  "research": "RESEARCH.md",
+  "changelog": "CHANGELOG.md",
+  "learnings": "LEARNINGS.md",
+  "tests": "TESTS.md"
+ },
+ "protocol": "plugin",
+ "source": null,
+ "topic": "Python on the owner's machines: interpreters, encoding, and API drift in the third-party libraries their repos import (Pillow, numpy, playwright, torch, opencv, Blender bpy)",
+ "tier": "moderate",
+ "interval_days": 30,
+ "last_checked": "2026-12-03",
+ "next_due": "2027-01-02",
+ "verify_at_use": true,
+ "volatile_claims": [
+  {
+   "claim": "Bare python resolves to the voxmel-lab venv; py -3.14 is the full system Python",
+   "harness": "any",
+   "shell": "any",
+   "checked": "2026-12-03",
+   "recheck_days": 30,
+   "repro": "which -a python; py -0p",
+   "verify_at_use": true
   },
-  "protocol": "plugin",
-  "source": null,
-  "topic": "Python on the owner's machines: interpreters, encoding, and API drift in the third-party libraries their repos import (Pillow, numpy, playwright, torch, opencv, Blender bpy)",
-  "tier": "moderate",
-  "interval_days": 30,
-  "last_checked": "2026-12-03",
-  "next_due": "2027-01-02",
-  "verify_at_use": true,
-  "volatile_claims": [
-    {
-      "claim": "Bare python resolves to the voxmel-lab venv; py -3.14 is the full system Python",
-      "harness": "any",
-      "shell": "any",
-      "checked": "2026-12-03",
-      "recheck_days": 30,
-      "repro": "which -a python; py -0p",
-      "verify_at_use": true
-    },
-    {
-      "claim": "Git Bash stdout is cp1252, PowerShell utf-8, PYTHONUTF8 unset",
-      "harness": "any",
-      "shell": "any",
-      "checked": "2026-12-03",
-      "recheck_days": 30,
-      "repro": "python -c \"import sys;print(sys.stdout.encoding)\" in each shell",
-      "verify_at_use": true
-    },
-    {
-      "claim": "torch is only in the ComfyUI, voxmel-lab and VoiceAgent venvs",
-      "harness": "any",
-      "shell": "any",
-      "checked": "2026-12-03",
-      "recheck_days": 30,
-      "repro": "scripts probe in notes/interpreter-map.md",
-      "verify_at_use": true
-    },
-    {
-      "claim": "torchaudio 2.9+ load/save need torchcodec; torchcodec 1.0.0 has win_amd64 wheels and needs FFmpeg",
-      "harness": "any",
-      "shell": "any",
-      "checked": "2026-12-03",
-      "recheck_days": 60,
-      "repro": "pypi.org/project/torchcodec files list",
-      "verify_at_use": true
-    },
-    {
-      "claim": "Latest: Pillow 13.0.0, numpy 2.5.5, playwright 1.65.3, torch 2.15.0",
-      "harness": "any",
-      "shell": "any",
-      "checked": "2026-12-03",
-      "recheck_days": 60,
-      "repro": "pypi JSON info.version",
-      "verify_at_use": true
-    }
-  ],
-  "contradiction": null,
-  "events": [],
-  "streak": {
-    "quiet": 0,
-    "pinned_min": 0,
-    "pinned_max": 0,
-    "vau_quiet": 0
+  {
+   "claim": "Git Bash stdout is cp1252, PowerShell utf-8, PYTHONUTF8 unset",
+   "harness": "any",
+   "shell": "any",
+   "checked": "2026-12-03",
+   "recheck_days": 30,
+   "repro": "python -c \"import sys;print(sys.stdout.encoding)\" in each shell",
+   "verify_at_use": true
   },
-  "history": [
-    {
-      "date": "2026-12-03",
-      "m": null,
-      "interval_after": 30,
-      "note": "created"
-    }
-  ],
-  "counts": {
-    "learnings": 0,
-    "changes": 0,
-    "research": 0,
-    "tests": 0
+  {
+   "claim": "torch is only in the ComfyUI, voxmel-lab and VoiceAgent venvs",
+   "harness": "any",
+   "shell": "any",
+   "checked": "2026-12-03",
+   "recheck_days": 30,
+   "repro": "scripts probe in notes/interpreter-map.md",
+   "verify_at_use": true
   },
-  "consolidate_every": 25,
-  "tests": {
-    "last_run": "2026-12-04",
-    "harness": "claude -p sonnet",
-    "env": "windows-gitbash",
-    "cases": 7,
-    "passed": 6,
-    "failed": 1,
-    "failing": [
-      "action-1"
-    ],
-    "last_failure": "action-1: skill invoked 3/6 on a generic 'Using Python' task; .py evidence 3/6",
-    "research_after_days": null
+  {
+   "claim": "torchaudio 2.9+ load/save need torchcodec; torchcodec 1.0.0 has win_amd64 wheels and needs FFmpeg",
+   "harness": "any",
+   "shell": "any",
+   "checked": "2026-12-03",
+   "recheck_days": 60,
+   "repro": "pypi.org/project/torchcodec files list",
+   "verify_at_use": true
+  },
+  {
+   "claim": "Latest: Pillow 13.0.0, numpy 2.5.5, playwright 1.65.3, torch 2.15.0",
+   "harness": "any",
+   "shell": "any",
+   "checked": "2026-12-03",
+   "recheck_days": 60,
+   "repro": "pypi JSON info.version",
+   "verify_at_use": true
   }
+ ],
+ "contradiction": null,
+ "events": [],
+ "streak": {
+  "quiet": 0,
+  "pinned_min": 0,
+  "pinned_max": 0,
+  "vau_quiet": 0
+ },
+ "history": [
+  {
+   "date": "2026-12-03",
+   "m": null,
+   "interval_after": 30,
+   "note": "created"
+  }
+ ],
+ "counts": {
+  "learnings": 0,
+  "changes": 0,
+  "research": 0,
+  "tests": 0
+ },
+ "consolidate_every": 25,
+ "tests": {
+  "last_run": "2026-12-04",
+  "harness": "claude -p sonnet",
+  "env": "windows-gitbash",
+  "cases": 7,
+  "passed": 7,
+  "failed": 0,
+  "failing": [],
+  "last_failure": null,
+  "research_after_days": null
+ }
 }

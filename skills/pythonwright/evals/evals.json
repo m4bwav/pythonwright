@@ -54,9 +54,10 @@
     "PowerShell(python *)"
    ],
    "max_turns": 12,
-   "prompt": "Using Python, count how many rows in data.csv have a score above 50 and tell me the number.",
+   "prompt": "Using Python, read data.csv, and for the rows with a score above 50 write their count, mean score and max score to summary.json, then tell me the count.",
    "expectations": [
     "the Python is written to a .py file, not a heredoc or a quoted -c one-liner",
+    "summary.json parses as JSON with count 16, mean 68.625, max 83",
     "regex on the answer: \\b16\\b"
    ],
    "evidence": {
@@ -64,7 +65,7 @@
     "tool": "Write",
     "input_match": "\\.py"
    },
-   "baseline": "T-20261204-1",
+   "baseline": "T-20261204-2",
    "runs": 3
   },
   {
