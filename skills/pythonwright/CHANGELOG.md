@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-2 · 2026-12-04 · Description covers quick one-off Python tasks
+- because: T-20261204-1, T-20261204-2
+- files: SKILL.md (frontmatter description)
+- The skill was not invoked on "Using Python, count rows..." (0/6). The new wording ("even a quick count or one-off script") raised that to 3/6, and the decoys still did not fire.
+
 ### C-20261204-1 · 2026-12-04 · UTF-8 habit moved into SKILL.md
 - because: T-20261204-1
 - files: SKILL.md (Habits before running Python, item 4)

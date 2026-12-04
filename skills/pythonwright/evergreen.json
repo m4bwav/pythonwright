@@ -97,7 +97,7 @@
     "failing": [
       "action-1"
     ],
-    "last_failure": "action-1: skill not invoked on a generic 'Using Python' task",
+    "last_failure": "action-1: skill invoked 3/6 on a generic 'Using Python' task; .py evidence 3/6",
     "research_after_days": null
   }
 }

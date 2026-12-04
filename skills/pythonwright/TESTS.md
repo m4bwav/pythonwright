@@ -8,6 +8,12 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261204-2 · 2026-12-04 · claude -p, sonnet · Windows 11 · 6/7
+- After C-20261204-2 (description reworded). Runs in `evals-results/ab4`, `ab5`.
+- action-1 · action · trigger-miss (partial) · fired 3/6, .py evidence 3/6 with vs 2/6 without. Failed calls 0.0 vs 1.0 (ab4). Most one-liners in either arm succeed, so the .py-file check barely separates the arms.
+- trigger-1 3/3; decoy-1, decoy-2 0/6 (the wider description did not catch the decoys).
+- led to: C-20261204-2
+
 ### T-20261204-1 · 2026-12-04 · claude -p, sonnet, plugin-dir vs none · Windows 11, Git Bash + pwsh · 6/7
 - Runner `evals-results/run_ab.py`, stats `evals-results/stats.py`; runs in `evals-results/ab2` (before C-20261204-1) and `ab3` (after). 3 runs per case and arm.
 - trigger-1, trigger-2: fired 6/6. decoy-1, decoy-2: fired 0/6. outcome-2 (holdout): correct 3/3 both arms, 21 s vs 43 s.

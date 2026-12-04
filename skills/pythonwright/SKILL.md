@@ -1,6 +1,6 @@
 ---
 name: pythonwright
-description: "Write and run Python on the owner's machines without the failures that recur in their transcripts: one-liners that break in the shell, made-up script flags, guessed paths and JSON keys, cp1252 consoles, modules that live in another interpreter, the Windows python3 stub. Use before running or writing Python from an agent shell, when a Python call fails with UnicodeEncodeError, 'No module named', 'unexpected EOF', exit 49 or an argparse error, on 'which python has torch', 'write a CLI script', 'follow the house style'. Not for general Python questions the model already knows."
+description: "Write and run Python on the owner's machines without the failures that recur in their transcripts: one-liners that break in the shell, made-up script flags, guessed paths and JSON keys, cp1252 consoles, modules that live in another interpreter, the Windows python3 stub. Use whenever a task means running or writing Python from an agent shell (even a quick count or one-off script), when a Python call fails with UnicodeEncodeError, 'No module named', 'unexpected EOF', exit 49 or an argparse error, on 'which python has torch', 'write a CLI script', 'follow the house style'. Not for general Python questions the model already knows."
 ---
 
 # pythonwright
