@@ -1,8 +1,8 @@
 # pythonwright handoff
 
-Status: waiting on Mark: askwright ask/pythonwright-install (install the plugin, hooks in every session)
+Status: finished (rerun tier 5's A/B with `skills/pythonwright/evals/run_case.py` when a new model ships)
 
-Updated 2026-12-04 (session 2).
+Updated 2026-12-04 (session 3).
 
 Done and merged to local main:
 - Tier 0 evidence ([notes/evidence-summary.md](notes/evidence-summary.md)).
@@ -19,9 +19,7 @@ Done and merged to local main:
 
 - Tier 6 (Mark chose public): https://github.com/m4bwav/pythonwright created, CI (Ubuntu + Windows, Python 3.14) green, PR #1 merged, v0.1.0 tagged and released. Evergreen registry entry repointed from the deleted pythonwright-tier3 worktree to this clone. A private folder name was redacted from ai-docs/notes/evidence/imports.json in the tip; it stays in early history (low sensitivity, flagged).
 
-Waiting on Mark: askwright `ask/pythonwright-install` (add to the local marketplace at Ai/.claude-plugin/marketplace.json and install; options: both hooks, no failure log, not yet), served at http://127.0.0.1:47631/s/3cae7a23e954/.
-
-Next after the answer: add the marketplace entry, install, ask Mark to /reload-plugins, then write `Status: finished` with the note to rerun tier 5's A/B when a new model ships. Mac test run still needs SSH (Ai/mac-server/ask/mac-ssh); not blocking.
+- Installed (session 3): Mark answered `ask/pythonwright-install` with both hooks; entry added to Ai/.claude-plugin/marketplace.json, `pythonwright@mark-local` installed at user scope. Needs /reload-plugins in a session to take effect. Mac test run still needs SSH (Ai/mac-server/ask/mac-ssh); not blocking.
 
 Small rulings (flagged): user-correction mining dropped; Git-path check warns; `python3` refusal skipped with `|| python` fallback; general scripts routed to `py -3.14` because bare `python` hits the voxmel-lab venv on PATH (Mark may want to fix PATH); failure log keeps 200 chars of each command, local only.
 
