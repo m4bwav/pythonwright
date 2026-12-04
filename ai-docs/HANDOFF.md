@@ -1,8 +1,8 @@
 # pythonwright handoff
 
-Status: in progress (tier 5 next)
+Status: in progress (tier 5 gate: one case left)
 
-Updated 2026-12-03.
+Updated 2026-12-04.
 
 Done and merged to local main:
 - Tier 0 evidence ([notes/evidence-summary.md](notes/evidence-summary.md)).
@@ -13,7 +13,9 @@ Done and merged to local main:
 - Scope ruling (Mark): env rules in both plugins, self-contained. quirkwright side merged: m4bwav/quirkwright#14 (0.4.4).
 - Tests: `py -3.14 -m unittest discover -s tests`, 10 OK.
 
-Next: tier 5 (plan). evals/evals.json still has TODO prompts: fill per evergreen-test (2 triggers, 2 decoys, action case proven by hook output or files, outcome case), baseline run, then evergreen-worth A/B; brand-neutral scan; README, SECURITY.md. Mac run of the tests still needs SSH (Ai/mac-server/ask/mac-ssh).
+- Tier 5 (merged): eval suite run with `evals-results/run_ab.py` + `stats.py` (TESTS.md T-20261204-1, -2). Triggers 6/6, decoys 0/6, outcome cases correct in both arms; with the skill, fewer failed calls (0-1 vs 1-2.7 per run) and outcome-1 44% faster and 16% cheaper after C-20261204-1 (UTF-8 habit in SKILL.md). Brand scan clean; README, SECURITY.md, LICENSE in.
+
+Next: the tier 5 gate's one failing case, action-1 (skill fires 3/6 on "Using Python, count rows"; .py evidence 3/6 vs baseline 2/6). Have a different subagent judge whether the case should measure failed calls instead of the .py habit, or tune once more, then rerun. Then the evergreen-worth verdict (A/B data above points to KEEP) and tier 6. Mac test run still needs SSH (Ai/mac-server/ask/mac-ssh).
 
 Waiting on Mark: askwright `ask/pythonwright-repo` (create GitHub repo: public, private, or later), served at http://127.0.0.1:47631/s/27b74edbfa2f/. README and CI ship after it; tests can run before.
 
