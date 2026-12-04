@@ -1,0 +1,431 @@
+{
+ "ok": true,
+ "root": "D:/m4bwa/Claude/Projects/Ai",
+ "modules": [
+  {
+   "module": "PIL",
+   "repos": 41,
+   "files": 360,
+   "repo_names": [
+    ".worktrees",
+    "Avrum Electrum Project",
+    "Music",
+    "_wt",
+    "artwright",
+    "askwright",
+    "askwright-s4",
+    "askwright-sweep7",
+    "backwright",
+    "brandwright",
+    "cardwright",
+    "cinewright",
+    "comfyui-gen",
+    "desktop-tools",
+    "film-sets",
+    "gcs-gmod",
+    "gcs-gmod-fixdrv",
+    "gcs-gmod-nodrv",
+    "gcs-gmod-pennprompt",
+    "jennifer",
+    "labs",
+    "madnesswright-lab",
+    "mapwright",
+    "mapwright-lab",
+    "markdavidrogers-web",
+    "mdr-hero-game",
+    "minewright",
+    "nexus-prominence",
+    "package-modernize",
+    "penn-gmod",
+    "penn-modern-gmod",
+    "photowright",
+    "photowright-jobs",
+    "pixelwright",
+    "plugin-backlog",
+    "polywright",
+    "polywright-uvheal",
+    "polywright-vdb",
+    "roblox",
+    "server-backlog",
+    "voice-library"
+   ]
+  },
+  {
+   "module": "numpy",
+   "repos": 34,
+   "files": 316,
+   "repo_names": [
+    "Avrum Electrum Project",
+    "Music",
+    "_ext",
+    "_wt",
+    "artwright",
+    "arwright",
+    "arwright-stepb",
+    "backwright",
+    "cinewright",
+    "comfyui-gen",
+    "gcs-gmod",
+    "gcs-gmod-fixdrv",
+    "gcs-gmod-nodrv",
+    "gcs-gmod-pennprompt",
+    "jennifer",
+    "labs",
+    "mapwright",
+    "musicwright",
+    "penn-gmod",
+    "penn-modern-gmod",
+    "photowright",
+    "photowright-jobs",
+    "pixelwright",
+    "polywright",
+    "polywright-uvheal",
+    "polywright-vdb",
+    "printable-3d-model",
+    "roblox",
+    "server-backlog",
+    "sfxwright-lab",
+    "voice-library",
+    "voicewright",
+    "voicewright-asr-words",
+    "voicewright-lab"
+   ]
+  },
+  {
+   "module": "playwright",
+   "repos": 16,
+   "files": 88,
+   "repo_names": [
+    "_wt",
+    "askwright",
+    "askwright-s4",
+    "askwright-sweep7",
+    "brandwright",
+    "indie-ai-scout",
+    "indie-ai-scout-wt-futter",
+    "indie-ai-scout-wt-grind",
+    "indie-ai-scout-wt-pezze",
+    "studyquest",
+    "studyquest-docs-1202b",
+    "studyquest-latest",
+    "studyquest-teks",
+    "studyquest-variants",
+    "studyquest-why-tx",
+    "technique-harvest"
+   ]
+  },
+  {
+   "module": "torch",
+   "repos": 9,
+   "files": 96,
+   "repo_names": [
+    "Avrum Electrum Project",
+    "Music",
+    "_ext",
+    "comfyui-gen",
+    "musicwright",
+    "voice-library",
+    "voicewright",
+    "voicewright-asr-words",
+    "voicewright-lab"
+   ]
+  },
+  {
+   "module": "soundfile",
+   "repos": 9,
+   "files": 35,
+   "repo_names": [
+    "Avrum Electrum Project",
+    "Music",
+    "jennifer",
+    "technique-harvest",
+    "voice-library",
+    "voicewright",
+    "voicewright-asr-words",
+    "voicewright-lab",
+    "voxmel-lab"
+   ]
+  },
+  {
+   "module": "cv2",
+   "repos": 7,
+   "files": 97,
+   "repo_names": [
+    "Music",
+    "arwright",
+    "arwright-stepb",
+    "cinewright",
+    "comfyui-gen",
+    "photowright",
+    "technique-harvest"
+   ]
+  },
+  {
+   "module": "matplotlib",
+   "repos": 7,
+   "files": 25,
+   "repo_names": [
+    "Avrum Electrum Project",
+    "Music",
+    "_wt",
+    "chartwright",
+    "jennifer",
+    "penn-gmod",
+    "technique-harvest"
+   ]
+  },
+  {
+   "module": "comfy",
+   "repos": 6,
+   "files": 54,
+   "repo_names": [
+    "Music",
+    "_ext",
+    "comfyui-gen",
+    "musicwright",
+    "technique-harvest",
+    "trainwright"
+   ]
+  },
+  {
+   "module": "srctools",
+   "repos": 6,
+   "files": 54,
+   "repo_names": [
+    "gcs-gmod",
+    "gcs-gmod-fixdrv",
+    "gcs-gmod-nodrv",
+    "gcs-gmod-pennprompt",
+    "penn-gmod",
+    "penn-modern-gmod"
+   ]
+  },
+  {
+   "module": "bpy",
+   "repos": 6,
+   "files": 35,
+   "repo_names": [
+    "_wt",
+    "polywright",
+    "polywright-uvheal",
+    "polywright-vdb",
+    "printable-3d-model",
+    "technique-harvest"
+   ]
+  },
+  {
+   "module": "mathutils",
+   "repos": 6,
+   "files": 20,
+   "repo_names": [
+    "_wt",
+    "polywright",
+    "polywright-uvheal",
+    "polywright-vdb",
+    "printable-3d-model",
+    "technique-harvest"
+   ]
+  },
+  {
+   "module": "pytest",
+   "repos": 6,
+   "files": 11,
+   "repo_names": [
+    "_wt",
+    "cardwright",
+    "desktop-tools",
+    "focuswright",
+    "parentwright",
+    "repo-traffic"
+   ]
+  },
+  {
+   "module": "scipy",
+   "repos": 5,
+   "files": 29,
+   "repo_names": [
+    "Avrum Electrum Project",
+    "Music",
+    "fractalwright",
+    "photowright-jobs",
+    "roblox"
+   ]
+  },
+  {
+   "module": "bmesh",
+   "repos": 5,
+   "files": 15,
+   "repo_names": [
+    "polywright",
+    "polywright-uvheal",
+    "polywright-vdb",
+    "printable-3d-model",
+    "technique-harvest"
+   ]
+  },
+  {
+   "module": "trimesh",
+   "repos": 5,
+   "files": 11,
+   "repo_names": [
+    "polywright",
+    "polywright-uvheal",
+    "polywright-vdb",
+    "printable-3d-model",
+    "technique-harvest"
+   ]
+  },
+  {
+   "module": "skimage",
+   "repos": 4,
+   "files": 15,
+   "repo_names": [
+    "Music",
+    "fractalwright",
+    "photowright",
+    "technique-harvest"
+   ]
+  },
+  {
+   "module": "librosa",
+   "repos": 4,
+   "files": 7,
+   "repo_names": [
+    "Avrum Electrum Project",
+    "Music",
+    "musicwright",
+    "voicewright-lab"
+   ]
+  },
+  {
+   "module": "patchright",
+   "repos": 4,
+   "files": 4,
+   "repo_names": [
+    "indie-ai-scout",
+    "indie-ai-scout-wt-futter",
+    "indie-ai-scout-wt-grind",
+    "indie-ai-scout-wt-pezze"
+   ]
+  },
+  {
+   "module": "folder_paths",
+   "repos": 3,
+   "files": 22,
+   "repo_names": [
+    "Music",
+    "_ext",
+    "technique-harvest"
+   ]
+  },
+  {
+   "module": "safetensors",
+   "repos": 3,
+   "files": 6,
+   "repo_names": [
+    "Music",
+    "_ext",
+    "comfyui-gen"
+   ]
+  },
+  {
+   "module": "bpy_extras",
+   "repos": 3,
+   "files": 6,
+   "repo_names": [
+    "polywright",
+    "polywright-uvheal",
+    "polywright-vdb"
+   ]
+  },
+  {
+   "module": "av",
+   "repos": 3,
+   "files": 5,
+   "repo_names": [
+    "Music",
+    "_ext",
+    "technique-harvest"
+   ]
+  },
+  {
+   "module": "torchaudio",
+   "repos": 3,
+   "files": 5,
+   "repo_names": [
+    "Music",
+    "technique-harvest",
+    "voicewright-asr-words"
+   ]
+  },
+  {
+   "module": "faster_whisper",
+   "repos": 3,
+   "files": 4,
+   "repo_names": [
+    "musicwright",
+    "technique-harvest",
+    "voicewright-asr-words"
+   ]
+  },
+  {
+   "module": "voxcpm",
+   "repos": 3,
+   "files": 4,
+   "repo_names": [
+    "voicewright",
+    "voicewright-asr-words",
+    "voxmel-lab"
+   ]
+  },
+  {
+   "module": "qwen_tts",
+   "repos": 3,
+   "files": 3,
+   "repo_names": [
+    "Avrum Electrum Project",
+    "voicewright",
+    "voicewright-asr-words"
+   ]
+  },
+  {
+   "module": "rembg",
+   "repos": 3,
+   "files": 3,
+   "repo_names": [
+    "polywright",
+    "polywright-uvheal",
+    "polywright-vdb"
+   ]
+  },
+  {
+   "module": "indextts",
+   "repos": 3,
+   "files": 3,
+   "repo_names": [
+    "voicewright",
+    "voicewright-asr-words",
+    "voicewright-lab"
+   ]
+  },
+  {
+   "module": "ming_tiny",
+   "repos": 3,
+   "files": 3,
+   "repo_names": [
+    "voicewright",
+    "voicewright-asr-words",
+    "voicewright-lab"
+   ]
+  },
+  {
+   "module": "torchvision",
+   "repos": 2,
+   "files": 14,
+   "repo_names": [
+    "Music",
+    "technique-harvest"
+   ]
+  }
+ ]
+}

@@ -27,3 +27,15 @@ Conventions shared by the owner's existing CLI scripts (argument style, JSON out
 The plugin's hooks refuse the `python3` Store stub, warn about Git Bash paths inside Python code, and after a failure name the fix for cp1252 errors and the interpreters that do have a missing module. Details: [tier 1 notes](../../ai-docs/notes/tier1-guards.md).
 
 Neighbour: Windows shell and host behaviour in general (heredoc escapes, CRLF, pids, auto mode) is quirkwright; this skill covers it only where Python is the thing that breaks.
+
+## Step 0: freshness (every use, one read)
+
+Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check the due `volatile_claims` before relying on them, one search each (a plain string is always due; an object is due once its `checked` date plus `recheck_days`, default the unit's interval, is today or earlier), then stamp them (`evergreen.py claims <unit> --stamp due`). If `contradiction` is set or today is on or after `next_due`, tell the user in one line, do the task with the current content, then run the refresh (`evergreen-refresh`, or the procedure in MAINTENANCE.md) in the same session. If `tests.failing` is non-empty, say so in one line and run `evergreen-tune` after the task. Never block the task on a refresh unless the task depends on the stale claim. If this skill has a `SETUP.md` and this environment (operating system and agent harness) is not in `setup.envs`, or a step fails for a missing piece or a refused permission (401, 403), run `evergreen.py setup <unit>` and follow `evergreen-setup`: say what is missing and what it is for, install what is safe after saying so, walk the user through what only they can do (sign-ins, access requests), re-check, record what worked and how it went.
+
+## While working: capture learnings
+
+If the user corrects you, the same error happens twice, a workaround is found, or an environment fact is discovered, write it to `LEARNINGS.md` now (format in MAINTENANCE.md; check existing entries first: add, update, retire, or nothing). If a learning proves a claim above wrong, fix it here, log it in `CHANGELOG.md`, and set `contradiction` in `evergreen.json`.
+
+## Maintenance
+
+This skill is evergreen (topic: Python on the owner's machines: interpreters, encoding, and API drift in the third-party libraries their repos import (Pillow, numpy, playwright, torch, opencv, Blender bpy); tier `moderate`, currently every 30d, next due 2027-01-02). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md) (findings and search plan), [CHANGELOG.md](CHANGELOG.md) (every change, with reasons), [LEARNINGS.md](LEARNINGS.md) (lessons), [TESTS.md](TESTS.md) and `evals/evals.json` (the cases that prove it and the runs). Protocol: MAINTENANCE.md. Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.
