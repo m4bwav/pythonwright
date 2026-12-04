@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""pythonwright runtime guards for agent hooks. Stdlib only, quiet when nothing is wrong.
+
+  pyguard.py pre    PreToolUse Bash|PowerShell: refuse `python3` where it is the Windows Store stub;
+                    warn about Git Bash paths inside Python code on Windows.
+                    A `bash -n` check for the 305 'unexpected EOF' failures was tried and dropped:
+                    the commands parse cleanly offline, the error comes from how the harness runs them.
+  pyguard.py post   PostToolUse Bash|PowerShell: after a failure, add the fix for cp1252
+                    UnicodeEncodeError and say which interpreter has a missing module
+  pyguard.py edit   PostToolUse Write|Edit on *.py: syntax check (ruff if on PATH, else compile)
+
+Each class comes from the tier 0 transcript evidence (ai-docs/notes/evidence-summary.md).
+Reads the hook event as JSON on stdin; prints hook JSON on stdout; always exits 0.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+WIN = os.name == "nt"
+CMD_POS = r'(?:^|[;&|(\n`]|\$\()\s*(?:\w+=\S*\s+)*(?:(?:sudo|time|exec|xargs|uv run)\s+)*'
+PY_CALL = re.compile(CMD_POS + r'"?(?:[\w:./\\-]*[/\\])?(python3?|py)(?:\.exe)?"?(?=\s|$)', re.I)
+PY3 = re.compile(CMD_POS + r'python3(?:\.exe)?(?=\s|$)', re.I)
+DASH_C = re.compile(r'\b(?:python3?|py)(?:\.exe)?(?:\s+-3(?:\.\d+)?)?(?:\s+-[A-Za-z]+)*\s+-c\s+(["\'])(.*?)(?<!\\)\1', re.S)
+# `python3 x || python x`, `py -3 x || python3 x`: either order copes with the stub
+FALLBACK = re.compile(r'\|\|\s*"?(?:python|py)(?:\.exe)?"?\s|\b(?:python|py)(?:\.exe)?\s[^\n]*\|\|\s*python3', re.I)
+REMOTE = re.compile(r'\b(?:wsl(?:\.exe)?|ssh|docker|podman)\s')  # python there is not this machine's
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n(.*?)(?:\n\2[ \t]*(?=\n|$)|\Z)", re.S)
+MSYS_IN_CODE = re.compile(r'''["'](/tmp(?:/|["'])|/[a-z]/\w)''', re.I)
+QUOTED = re.compile(r'"(?:\\.|[^"\\])*"|\'[^\']*\'', re.S)
+
+
+def mask_quotes(text):
+    """Blank out quoted strings so `git commit -m "fix; python3 ..."` is not read as a call."""
+    return QUOTED.sub(lambda m: m.group(0)[0] + " " * (len(m.group(0)) - 2) + m.group(0)[-1], text)
+
+
+def emit(event, **fields):
+    sys.stdout.write(json.dumps({"hookSpecificOutput": dict(hookEventName=event, **fields)}))
+
+
+def deny(reason):
+    emit("PreToolUse", permissionDecision="deny", permissionDecisionReason="[pythonwright] " + reason)
+
+
+def store_stub():
+    """python3 is the App Installer alias, not a Store-installed Python (which leaves a package folder)."""
+    p = shutil.which("python3") or ""
+    if "WindowsApps" not in p:
+        return False
+    import glob
+    return not glob.glob(os.path.join(os.path.dirname(p), "PythonSoftwareFoundation.Python.3*"))
+
+
+def split_heredocs(cmd):
+    """(shell text with heredoc bodies removed, [(line that opens the heredoc, body)])."""
+    docs, shell, pos = [], [], 0
+    for m in HEREDOC.finditer(cmd):
+        line_start = cmd.rfind("\n", 0, m.start()) + 1
+        docs.append((cmd[line_start:m.start()] + m.group(3), m.group(4)))
+        shell.append(cmd[pos:m.start()] + m.group(3))
+        pos = m.end()
+    shell.append(cmd[pos:])
+    return "\n".join(shell), docs
+
+
+def pre_verdict(cmd, win=WIN, stub=None):
+    shell, docs = split_heredocs(cmd)
+    bare = mask_quotes(shell)
+    if not PY_CALL.search(bare) or REMOTE.search(bare):
+        return None
+    if win and PY3.search(bare) and not FALLBACK.search(bare) and (store_stub() if stub is None else stub):
+        return ("deny", "`python3` on this Windows machine is the Microsoft Store alias stub (exit 49, no output). "
+                "Use `python` or `py -3`.")
+    code = [m.group(2) for m in DASH_C.finditer(shell)] + [body for opener, body in docs if PY_CALL.search(opener)]
+    if win and any(MSYS_IN_CODE.search(c) for c in code):
+        # A warning, not a refusal: C:/tmp and D:/tmp exist, so /tmp works when only Python touches the file.
+        return ("warn", "Git Bash paths inside Python code: Windows Python reads '/tmp/x' as <current drive>:/tmp/x, "
+                "not Git Bash's /tmp (your Temp folder), and '/c/...' not at all. If a shell tool wrote or will read "
+                "the file, use a drive path (C:/..., D:/...) or tempfile.gettempdir().")
+    return None
+
+
+def post_hint(out):
+    if "UnicodeEncodeError" in out and "charmap" in out:
+        return ("cp1252 console: rerun with `PYTHONUTF8=1` (bash) / `$env:PYTHONUTF8=1` (PowerShell) or `python -X utf8`; "
+                "in scripts you own, call sys.stdout.reconfigure(encoding='utf-8').")
+    m = re.search(r"No module named '([\w.]+)'", out)
+    if m:
+        mod = m.group(1).split(".")[0]
+        have = interpreters_with(mod)
+        if have:
+            return f"Module `{mod}` is importable from: {', '.join(have)}. Run the script with that interpreter."
+        return f"No known interpreter has `{mod}`. Ask before installing it (auto mode refuses pip installs)."
+    return None
+
+
+def interpreters(cwd=None):
+    seen, out = set(), []
+    cands = []
+    for venv in (".venv", "venv"):
+        base = os.path.join(cwd or os.getcwd(), venv)
+        cands.append(os.path.join(base, "Scripts", "python.exe") if WIN else os.path.join(base, "bin", "python"))
+    if WIN and shutil.which("py"):
+        try:
+            r = subprocess.run(["py", "-0p"], capture_output=True, text=True, timeout=3)
+            cands += [ln.split()[-1] for ln in r.stdout.splitlines() if ln.strip().endswith(".exe")]
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    cands += [shutil.which(n) or "" for n in ("python", "python3")]
+    for c in cands:
+        if c and os.path.isfile(c) and "WindowsApps" not in c:
+            k = os.path.normcase(os.path.realpath(c))
+            if k not in seen:
+                seen.add(k)
+                out.append(c)
+    return out
+
+
+def interpreters_with(mod, budget=8.0):
+    """Probe every interpreter at once; whatever has not answered within the budget counts as no."""
+    import time
+    code = f"import importlib.util,sys;sys.exit(importlib.util.find_spec({mod!r}) is None)"
+    procs = []
+    for exe in interpreters():
+        try:
+            procs.append((exe, subprocess.Popen([exe, "-c", code], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)))
+        except OSError:
+            pass
+    end, have = time.monotonic() + budget, []
+    for exe, p in procs:
+        try:
+            if p.wait(timeout=max(0.1, end - time.monotonic())) == 0:
+                have.append(exe)
+        except subprocess.TimeoutExpired:
+            p.kill()
+    return have
+
+
+def edit_problem(path):
+    if not path.endswith(".py") or not os.path.isfile(path):
+        return None
+    ruff = shutil.which("ruff")
+    if ruff:
+        try:
+            r = subprocess.run([ruff, "check", "--select", "E9,F63,F7,F82", "--output-format", "concise", "-q", path],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return r.stdout.strip()[:1500] or None
+    try:
+        with open(path, "rb") as f:
+            compile(f.read(), path, "exec")
+    except SyntaxError as e:
+        return f"{path}:{e.lineno}: SyntaxError: {e.msg}"
+    except ValueError:
+        return None
+    return None
+
+
+def tool_output(resp):
+    if isinstance(resp, str):
+        return resp
+    if isinstance(resp, dict):
+        return "\n".join(str(resp.get(k, "")) for k in ("stdout", "stderr", "output", "content"))
+    return str(resp or "")
+
+
+def main(argv):
+    mode = argv[1] if len(argv) > 1 else ""
+    try:
+        ev = json.loads(sys.stdin.read() or "{}")
+    except ValueError:
+        return 0
+    tool = ev.get("tool_name", "")
+    inp = ev.get("tool_input") or {}
+    if mode == "pre":
+        verdict = pre_verdict(inp.get("command", "") or "")
+        if verdict and verdict[0] == "deny":
+            deny(verdict[1])
+        elif verdict:
+            emit("PreToolUse", additionalContext="[pythonwright] " + verdict[1])
+    elif mode == "post":
+        hint = post_hint(tool_output(ev.get("tool_response")))
+        if hint:
+            emit("PostToolUse", additionalContext="[pythonwright] " + hint)
+    elif mode == "edit":
+        prob = edit_problem(inp.get("file_path", "") or "")
+        if prob:
+            emit("PostToolUse", additionalContext="[pythonwright] syntax problem after edit:\n" + prob)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv))
+    except Exception:
+        sys.exit(0)

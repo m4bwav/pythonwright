@@ -1,0 +1,7 @@
+{
+  "name": "pythonwright",
+  "version": "0.1.0",
+  "description": "Helps agents write and run Python on the owner's machines: runtime guards for the failures that actually recur in transcripts (Windows python3 stub, Git Bash paths in Python code, cp1252 consoles, modules in another interpreter).",
+  "author": {"name": "m4bwav"},
+  "license": "MIT"
+}

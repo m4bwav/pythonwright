@@ -17,6 +17,8 @@ import re
 import sys
 from collections import Counter, defaultdict
 
+a_cmd_chars = 300  # set by --cmd-chars; 0 keeps whole commands
+
 PY_CMD = re.compile(r'(?:^|[\s;&|(`"\'/\\])(python3?|py|pytest|pip3?|uv|uvx|ruff|mypy|pyright)(?:\.exe)?(?=[\s"\']|$)', re.I)
 EXC = re.compile(r'^(?:[\w.]+\.)?([A-Z]\w*(?:Error|Exception|Exit|Interrupt))(?::\s*(.*))?$', re.M)
 EXIT = re.compile(r'Exit code (\d+)')
@@ -93,7 +95,7 @@ def mine_file(path, root, since, st, ex, nex):
                             st["classes"][cls] += 1
                             st["files_per_class"][cls].add(rel)
                             if len(ex[cls]) < nex:
-                                ex[cls].append({"file": rel, "ts": ts, "shell": shell, "cmd": cmd[:300],
+                                ex[cls].append({"file": rel, "ts": ts, "shell": shell, "cmd": cmd[:a_cmd_chars] if a_cmd_chars else cmd,
                                                 "detail": detail, "tail": out[-500:]})
 
 
@@ -105,7 +107,10 @@ def main():
     ap.add_argument("--since", default="")
     ap.add_argument("--out", default="-")
     ap.add_argument("--examples", type=int, default=5)
+    ap.add_argument("--cmd-chars", type=int, default=300, help="0 = whole command")
     a = ap.parse_args()
+    global a_cmd_chars
+    a_cmd_chars = a.cmd_chars
     slugs = [s for s in a.slugs.split(",") if s]
     if a.slug_file:
         with open(a.slug_file, encoding="utf-8") as f:
