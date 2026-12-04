@@ -22,6 +22,10 @@ Which interpreter has which modules, the console encoding, `python` vs `py` vs `
 
 Conventions shared by the owner's existing CLI scripts (argument style, JSON output, exit codes, tests): [references/house-rules.md](references/house-rules.md). Follow them when writing a new script for a plugin or repo of theirs.
 
+## Libraries
+
+API changes since mid-2025 in the libraries the owner imports most (Pillow, numpy, playwright, torch, OpenCV, matplotlib, Blender): [references/library-drift.md](references/library-drift.md). Read it before writing code against one of them.
+
 ## Hooks
 
 The plugin's hooks refuse the `python3` Store stub, warn about Git Bash paths inside Python code, and after a failure name the fix for cp1252 errors and the interpreters that do have a missing module. Details: [tier 1 notes](../../ai-docs/notes/tier1-guards.md).

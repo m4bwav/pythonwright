@@ -16,8 +16,54 @@
   "interval_days": 30,
   "last_checked": "2026-12-03",
   "next_due": "2027-01-02",
-  "verify_at_use": false,
-  "volatile_claims": [],
+  "verify_at_use": true,
+  "volatile_claims": [
+    {
+      "claim": "Bare python resolves to the voxmel-lab venv; py -3.14 is the full system Python",
+      "harness": "any",
+      "shell": "any",
+      "checked": "2026-12-03",
+      "recheck_days": 30,
+      "repro": "which -a python; py -0p",
+      "verify_at_use": true
+    },
+    {
+      "claim": "Git Bash stdout is cp1252, PowerShell utf-8, PYTHONUTF8 unset",
+      "harness": "any",
+      "shell": "any",
+      "checked": "2026-12-03",
+      "recheck_days": 30,
+      "repro": "python -c \"import sys;print(sys.stdout.encoding)\" in each shell",
+      "verify_at_use": true
+    },
+    {
+      "claim": "torch is only in the ComfyUI, voxmel-lab and VoiceAgent venvs",
+      "harness": "any",
+      "shell": "any",
+      "checked": "2026-12-03",
+      "recheck_days": 30,
+      "repro": "scripts probe in notes/interpreter-map.md",
+      "verify_at_use": true
+    },
+    {
+      "claim": "torchaudio 2.9+ load/save need torchcodec; torchcodec 1.0.0 has win_amd64 wheels and needs FFmpeg",
+      "harness": "any",
+      "shell": "any",
+      "checked": "2026-12-03",
+      "recheck_days": 60,
+      "repro": "pypi.org/project/torchcodec files list",
+      "verify_at_use": true
+    },
+    {
+      "claim": "Latest: Pillow 13.0.0, numpy 2.5.5, playwright 1.65.3, torch 2.15.0",
+      "harness": "any",
+      "shell": "any",
+      "checked": "2026-12-03",
+      "recheck_days": 60,
+      "repro": "pypi JSON info.version",
+      "verify_at_use": true
+    }
+  ],
   "contradiction": null,
   "events": [],
   "streak": {
