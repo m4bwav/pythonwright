@@ -12,7 +12,8 @@ Every rule below traces to a failure class mined from 33,544 Python tool calls i
 1. **More than one line of Python goes in a `.py` file written with Write**, then run it. No heredocs (backslashes are mangled) and no nested quotes in `python -c` (bash ends in `unexpected EOF`). About 1,000 failures.
 2. **Run `--help` before calling a script you did not write in this session.** Flags and subcommands get made up otherwise.
 3. **Absolute paths for the script and its inputs;** create output folders with `Path(p).mkdir(parents=True, exist_ok=True)`.
-4. **Look before parsing:** print the keys of an unfamiliar JSON object before indexing into it; check the exit code and that output is non-empty before `json.loads`.
+4. **Every script you write that reads, writes or prints text:** `open(..., encoding="utf-8")`, and `sys.stdout.reconfigure(encoding="utf-8")` at the top. Git Bash stdout is cp1252, so `print` of non-ASCII crashes and default `open` writes mojibake.
+5. **Look before parsing:** print the keys of an unfamiliar JSON object before indexing into it; check the exit code and that output is non-empty before `json.loads`.
 
 ## Environment
 

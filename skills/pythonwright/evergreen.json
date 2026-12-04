@@ -88,14 +88,16 @@
   },
   "consolidate_every": 25,
   "tests": {
-    "last_run": null,
-    "harness": null,
-    "env": null,
-    "cases": 0,
-    "passed": 0,
-    "failed": 0,
-    "failing": [],
-    "last_failure": null,
+    "last_run": "2026-12-04",
+    "harness": "claude -p sonnet",
+    "env": "windows-gitbash",
+    "cases": 7,
+    "passed": 6,
+    "failed": 1,
+    "failing": [
+      "action-1"
+    ],
+    "last_failure": "action-1: skill not invoked on a generic 'Using Python' task",
     "research_after_days": null
   }
 }

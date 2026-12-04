@@ -8,6 +8,13 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261204-1 · 2026-12-04 · claude -p, sonnet, plugin-dir vs none · Windows 11, Git Bash + pwsh · 6/7
+- Runner `evals-results/run_ab.py`, stats `evals-results/stats.py`; runs in `evals-results/ab2` (before C-20261204-1) and `ab3` (after). 3 runs per case and arm.
+- trigger-1, trigger-2: fired 6/6. decoy-1, decoy-2: fired 0/6. outcome-2 (holdout): correct 3/3 both arms, 21 s vs 43 s.
+- outcome-1 before the fix: out.txt correct 3/3 both arms, but 3/3 with-skill scripts crashed on cp1252 `print` first (baseline 1/3, others wrote mojibake and fixed it). After C-20261204-1: 2/3 clean first try; failed calls 1.0 vs 2.7, $0.30 vs $0.36, 35 s vs 63 s.
+- action-1 · action · trigger-miss · skill fired 0/6 on "Using Python, count rows..."; .py-file evidence 0/3 with, 1/3 without. Answers right 6/6; the `python3` hook caught one stub call. Failed calls 0.3 vs 1.0.
+- led to: C-20261204-1
+
 ### T-20261203-1 · 2026-12-03 · not yet run · skill · 0/0
 - Suite scaffolded; no run recorded. Write the cases in `evals/evals.json` (at least two trigger prompts, two decoys, one action case with evidence, one outcome case), run the baseline without the skill, then run with it (`evergreen-test`).
 - led to: none
