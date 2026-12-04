@@ -1,8 +1,8 @@
 # pythonwright handoff
 
-Status: waiting on Mark: askwright ask/pythonwright-repo (create the GitHub repo) before tier 6
+Status: waiting on Mark: askwright ask/pythonwright-install (install the plugin, hooks in every session)
 
-Updated 2026-12-04.
+Updated 2026-12-04 (session 2).
 
 Done and merged to local main:
 - Tier 0 evidence ([notes/evidence-summary.md](notes/evidence-summary.md)).
@@ -17,10 +17,12 @@ Done and merged to local main:
 
 - Tier 5 gate passed (T-20261204-3, 7/7): action-1 rewritten after an independent judge ruled the old prompt a valid one-liner; now passes 3/3. Worth verdict KEEP. Runner now in the repo: `skills/pythonwright/evals/run_case.py CASE_ID` (the old gitignored runner was lost with its worktree; keep runners out of evals-results/).
 
-Next: tier 6 (repo, CI, release, installed copy, catalog), all after Mark answers the repo question. Mac test run still needs SSH (Ai/mac-server/ask/mac-ssh).
+- Tier 6 (Mark chose public): https://github.com/m4bwav/pythonwright created, CI (Ubuntu + Windows, Python 3.14) green, PR #1 merged, v0.1.0 tagged and released. Evergreen registry entry repointed from the deleted pythonwright-tier3 worktree to this clone. A private folder name was redacted from ai-docs/notes/evidence/imports.json in the tip; it stays in early history (low sensitivity, flagged).
 
-Waiting on Mark: askwright `ask/pythonwright-repo` (create GitHub repo: public, private, or later), served at http://127.0.0.1:47631/s/27b74edbfa2f/. README and CI ship after it; tests can run before.
+Waiting on Mark: askwright `ask/pythonwright-install` (add to the local marketplace at Ai/.claude-plugin/marketplace.json and install; options: both hooks, no failure log, not yet), served at http://127.0.0.1:47631/s/3cae7a23e954/.
+
+Next after the answer: add the marketplace entry, install, ask Mark to /reload-plugins, then write `Status: finished` with the note to rerun tier 5's A/B when a new model ships. Mac test run still needs SSH (Ai/mac-server/ask/mac-ssh); not blocking.
 
 Small rulings (flagged): user-correction mining dropped; Git-path check warns; `python3` refusal skipped with `|| python` fallback; general scripts routed to `py -3.14` because bare `python` hits the voxmel-lab venv on PATH (Mark may want to fix PATH); failure log keeps 200 chars of each command, local only.
 
-Repo: local git only; ask/ and chain/ untracked.
+Repo: origin m4bwav/pythonwright (public); ask/ and chain/ untracked.
