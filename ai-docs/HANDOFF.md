@@ -1,13 +1,17 @@
 # pythonwright handoff
 
-Status: not started
+Status: in progress (tier 0 done, tier 1 next)
 
-Next: tier 0, write `scripts/mine.py`, then fan out transcript batches to subagents.
+Updated 2026-12-03.
 
-Decided 2026-12-03 (chat with Mark): build a thin evidence-led plugin, not a broad Python knowledge harvest. Reasoning in the plan.
+Done: `scripts/mine.py` written and run over all 5,179 transcripts (33,544 Python calls, 3,310 failures, ~15 s). Two classifier subagents wrote `ai-docs/notes/evidence/hooks-exits.json` and `tracebacks.json`. Merged ranking and gate verdict: `ai-docs/notes/evidence-summary.md`. Gate passes, with a surprise: the biggest preventable classes are shell/environment (cp1252, `python -c` quoting, wrong interpreter, msys paths), which overlap quirkwright; lint/type tools catch little.
 
-Repo: none yet (local folder only; GitHub repo waits on Mark).
+Next: (1) put the scope question on an askwright page (build pythonwright on the env map + habit rules, or fold env rows into quirkwright) and record the set here; (2) meanwhile tier 1, re-aimed at runtime guards (PYTHONUTF8, `-c` quote/length check, interpreter routing) plus ruff on touched files, as plugin-scoped hooks.
 
-Askwright sets: none.
+Small rulings (flagged): user-correction mining dropped (empty channel); local `git init` on branch main, no remote.
 
-Untested since: nothing claimed yet.
+Repo: local git only, 2 commits; GitHub repo waits on Mark.
+
+Askwright sets: none yet (scope question pending, see Next).
+
+Untested since: summary counts are subagent estimates from samples of at most 120.

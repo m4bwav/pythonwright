@@ -1,0 +1,53 @@
+{
+ "_meta": {"source": "scripts/mine.py --examples 120 (2026-12-03), heuristic regex bucketing of up to 120 examples per class; shares are of the sample", "mine_py_fix": "mine.py crashed writing lone surrogates; output open() now uses errors='replace'"},
+ "traceback:UnicodeEncodeError": {"sample_n": 120, "total": 131, "subcauses": [
+  {"name": "cp1252 console printing non-ASCII (arrows, emoji, middle dot, box chars)", "share": 0.97, "tag": "environment", "prevent": "set PYTHONUTF8=1 / PYTHONIOENCODING=utf-8 in the shell profile or settings env; or sys.stdout.reconfigure(encoding='utf-8') in scripts; ASCII-only output in one-liners", "example_cmd": "python - <<'EOF' ... print(non-ASCII text) EOF  (charmap codec can't encode)"},
+  {"name": "writing a file without encoding= (default cp1252)", "share": 0.03, "tag": "tool", "prevent": "always open(p,'w',encoding='utf-8'); ruff PLW1514 unspecified-encoding", "example_cmd": "open('out.md','w').write(text)"}]},
+ "traceback:UnicodeDecodeError": {"sample_n": 37, "total": 37, "subcauses": [
+  {"name": "data that is not UTF-8 read as utf-8 (binary, cp1252 files, BOM/UTF-16 output, sliced bytes)", "share": 0.65, "tag": "model-knowledge", "prevent": "decode with errors='replace' when inspecting; detect UTF-16/BOM (utf-8-sig); read binary as 'rb'", "example_cmd": "Path('RESEARCH.md').read_text(encoding='utf-8') on a file with stray cp1252 bytes"},
+  {"name": "open()/read_text without encoding= reading UTF-8 (cp1252 default)", "share": 0.32, "tag": "tool", "prevent": "encoding='utf-8' on every open; PYTHONUTF8=1; ruff PLW1514", "example_cmd": "s=open(p,newline='').read()"},
+  {"name": "subprocess text=True output decoded with console codepage", "share": 0.03, "tag": "environment", "prevent": "subprocess.run(..., encoding='utf-8', errors='replace')", "example_cmd": "subprocess.run(cmd, capture_output=True, text=True)"}]},
+ "traceback:ModuleNotFoundError": {"sample_n": 120, "total": 143, "top_missing": {"PIL": 55, "numpy": 42, "youtube_transcript_api": 23, "torch": 21, "kokoro": 9, "reportlab": 6, "UnityPy": 5, "ezdxf": 4, "playwright": 4, "soundfile": 4, "pypdf": 4, "pytoshop": 3, "psd_tools": 3, "speechbrain": 3, "cv2": 3}, "note": "counts can exceed sample (names repeat in one tail). Several pythons on PATH (python 3.11, py -3.14, ComfyUI .venv); PIL/numpy/torch live in the ComfyUI venv or the 3.14 user site, not the default python", "subcauses": [
+  {"name": "module installed in another interpreter (ComfyUI venv / py -3.14 user site vs default python 3.11)", "share": 0.6, "tag": "environment", "prevent": "record which interpreter owns heavy deps (PIL, numpy, torch, kokoro) as a machine fact; call that interpreter by absolute path; python -m pip in the same interpreter", "example_cmd": "python -c \"from PIL import Image\"  (Pillow only in D:/ComfyUI/.venv)"},
+  {"name": "module not installed anywhere yet (first use of a niche lib)", "share": 0.3, "tag": "environment", "prevent": "check with importlib.util.find_spec first; install into the intended interpreter", "example_cmd": "python -c \"import youtube_transcript_api\""},
+  {"name": "stdlib-only CLIs reaching optional deps / script run outside its venv", "share": 0.1, "tag": "house-rule", "prevent": "guard optional imports with a clear message; doctor subcommand", "example_cmd": "python scripts/x.py render  (lazy numpy import)"}]},
+ "msg:no module named": {"sample_n": 7, "total": 7, "subcauses": [
+  {"name": "same as ModuleNotFoundError, mostly PIL in the wrong interpreter", "share": 1.0, "tag": "environment", "prevent": "as above", "example_cmd": "python -m PIL ..."}]},
+ "traceback:FileNotFoundError": {"sample_n": 120, "total": 178, "subcauses": [
+  {"name": "msys /tmp, /c/, /d/ path inside python code (Git Bash converts argv, not code)", "share": 0.4, "tag": "environment", "prevent": "never write /tmp or /c/ inside python source or heredocs; use C:/... drive paths, tempfile, or pass paths as argv", "example_cmd": "mkdir -p /tmp/psdtest && python - <<'EOF' ... open('/tmp/psdtest/test.psd','wb') EOF"},
+  {"name": "relative path from wrong cwd (shell cwd reset, other worktree, out/ shots/ build/ not created)", "share": 0.4, "tag": "model-knowledge", "prevent": "absolute paths; Path(__file__).parent for script-relative files; mkdir(parents=True) before writing", "example_cmd": "cd /tmp/phw-eval-x && python D:/.../phw.py layers out/poster.json"},
+  {"name": "guessed or stale path (versioned plugin cache dir, file never written by an earlier failed step)", "share": 0.18, "tag": "model-knowledge", "prevent": "glob/ls before open; check the producing step succeeded", "example_cmd": "open('/c/Users/m4bwa/.claude/plugins/cache/mark-local/musicwright/0.1.29/.../recipes.json')"},
+  {"name": "subprocess exe not found (WinError 2: .cmd/.ps1 without shell)", "share": 0.02, "tag": "environment", "prevent": "shutil.which() and pass the full path incl. .cmd", "example_cmd": "subprocess.run(['npx', ...])"}]},
+ "msg:no such file": {"sample_n": 95, "total": 95, "subcauses": [
+  {"name": "not python: cat/ls/cd on missing paths", "share": 0.55, "tag": "not-python", "prevent": "ls before acting", "example_cmd": "cat .../tasks/xyz.output"},
+  {"name": "python script path guessed relative to wrong dir (skills/x/scripts vs scripts)", "share": 0.33, "tag": "model-knowledge", "prevent": "Glob for the script first; absolute path", "example_cmd": "cd D:/.../pixelwright/scripts && python pxw.py doctor"},
+  {"name": "msys /c/ /d/ /tmp path given to python", "share": 0.12, "tag": "environment", "prevent": "drive paths in code", "example_cmd": "cd \"/d/m4bwa/.../scripts\" && python pxw.py doctor"}]},
+ "msg:can't open file": {"sample_n": 29, "total": 29, "subcauses": [
+  {"name": "script path wrong for the repo layout / worktree", "share": 0.86, "tag": "model-knowledge", "prevent": "Glob for **/name.py before running; absolute script path", "example_cmd": "cd ...arwright-s9/skills/arwright && py -3.14 scripts/arw.py doctor"},
+  {"name": "msys path to the script", "share": 0.14, "tag": "environment", "prevent": "drive path", "example_cmd": "cd /d/.../mapwright || cd D:/...; python scripts/mpw.py doctor"}]},
+ "traceback:JSONDecodeError": {"sample_n": 73, "total": 73, "subcauses": [
+  {"name": "piping empty or non-JSON output (error text, banner, task log, stderr via 2>&1) into json.load(s)", "share": 0.93, "tag": "model-knowledge", "prevent": "check exit code and first char before parsing; write --json output to a file; keep stderr separate", "example_cmd": "cat tasks/x.output | python -c \"import sys,json; json.load(sys.stdin)\""},
+  {"name": "malformed hand-authored JSON (escapes, trailing commas, truncation)", "share": 0.05, "tag": "tool", "prevent": "generate with json.dumps; validate after writing", "example_cmd": "json.loads(raw) on decks/selective-breeding.json"},
+  {"name": "JSONL read with json.loads (Extra data)", "share": 0.02, "tag": "model-knowledge", "prevent": "parse line by line", "example_cmd": "json.loads(sys.stdin.read()) on JSON lines"}]},
+ "traceback:AssertionError": {"sample_n": 120, "total": 251, "subcauses": [
+  {"name": "real test failures (unittest/pytest runs): the test did its job", "share": 0.82, "tag": "tool", "prevent": "none; not an agent error class", "example_cmd": "python -m unittest discover tests  -> FAILED (failures=1)"},
+  {"name": "assert s.count(old)==1 guards in edit heredocs (anchor missing, CRLF, already edited)", "share": 0.1, "tag": "model-knowledge", "prevent": "use the Edit tool; normalise newlines; read before replacing", "example_cmd": "python - <<'EOF' assert s.count(old_t)==1 EOF"},
+  {"name": "asserts in ad-hoc scripts (numpy scalars vs tuple, etc.)", "share": 0.08, "tag": "model-knowledge", "prevent": "convert np types with int()/tolist() before comparing", "example_cmd": "assert px == (255,255,255)  # np.int64 tuple"}]},
+ "traceback:AttributeError": {"sample_n": 55, "total": 55, "subcauses": [
+  {"name": "guessed API of a third-party library (pytoshop, psd_tools, PIL)", "share": 0.45, "tag": "library-version", "prevent": "dir()/help() or read the installed source first; note the version", "example_cmd": "pytoshop.layers.BlendMode  (no such attribute)"},
+  {"name": "guessed shape of JSON or own module (str vs dict, wrong function name)", "share": 0.4, "tag": "model-knowledge", "prevent": "print keys/type first; grep the module for def names", "example_cmd": "phw.core.load_image  (Did you mean load_mask)"},
+  {"name": "submodule not imported (import importlib then importlib.util)", "share": 0.08, "tag": "tool", "prevent": "import importlib.util explicitly", "example_cmd": "python -c \"import importlib; importlib.util.find_spec('kokoro')\""},
+  {"name": "test failures", "share": 0.07, "tag": "tool", "prevent": "n/a", "example_cmd": "unittest run"}]},
+ "traceback:KeyError": {"sample_n": 53, "total": 53, "subcauses": [
+  {"name": "guessed JSON key in one-liners parsing CLI/JSON output", "share": 0.77, "tag": "model-knowledge", "prevent": "print list(d) first or use .get(); read the CLI's --json schema", "example_cmd": "python -c \"import json,sys;d=json.load(sys.stdin)['next']\""},
+  {"name": "test failures", "share": 0.15, "tag": "tool", "prevent": "n/a", "example_cmd": "unittest run -> KeyError 'palette'"},
+  {"name": "script bugs", "share": 0.08, "tag": "tool", "prevent": "TypedDict / tests", "example_cmd": ""}]},
+ "traceback:TypeError": {"sample_n": 42, "total": 42, "subcauses": [
+  {"name": "wrong assumed type in one-liners (int vs list, % format args)", "share": 0.52, "tag": "model-knowledge", "prevent": "inspect type() first", "example_cmd": "len(d['units'][0]) on an int"},
+  {"name": "bugs in agent-written scripts a type checker catches", "share": 0.34, "tag": "tool", "prevent": "pyright/mypy on scripts; argparse type=int", "example_cmd": "getattr(a,'party',1) < 1  # str vs int"},
+  {"name": "test failures", "share": 0.14, "tag": "tool", "prevent": "n/a", "example_cmd": ""}]},
+ "traceback:NameError": {"sample_n": 20, "total": 20, "subcauses": [
+  {"name": "__file__ used in python -c / stdin / exec'd code", "share": 0.35, "tag": "model-knowledge", "prevent": "absolute paths in -c code; no __file__ outside files", "example_cmd": "python -c \"exec(open('tools/build_vmf.py').read()...)\""},
+  {"name": "library bug (pytoshop missing packbits dep)", "share": 0.1, "tag": "library-version", "prevent": "pip install packbits", "example_cmd": "pytoshop compress_rle"},
+  {"name": "test failures / undefined names in scripts", "share": 0.55, "tag": "tool", "prevent": "ruff F821 before running", "example_cmd": "big_scan.py: name 'first' is not defined"}]}
+}
