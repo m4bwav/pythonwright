@@ -28,7 +28,7 @@ API changes since mid-2025 in the libraries the owner imports most (Pillow, nump
 
 ## Hooks
 
-The plugin's hooks refuse the `python3` Store stub, warn about Git Bash paths inside Python code, and after a failure name the fix for cp1252 errors and the interpreters that do have a missing module. Details: [tier 1 notes](../../ai-docs/notes/tier1-guards.md).
+The plugin's hooks refuse the `python3` Store stub, warn about Git Bash paths inside Python code, and after a failure name the fix for cp1252 errors and the interpreters that do have a missing module. Every Python traceback is appended to `~/.pythonwright/failures.jsonl` (local only; `PYTHONWRIGHT_HOME` moves it) for the refresh to rank with `scripts/learn.py`. Details: [tier 1 notes](../../ai-docs/notes/tier1-guards.md).
 
 Neighbour: Windows shell and host behaviour in general (heredoc escapes, CRLF, pids, auto mode) is quirkwright; this skill covers it only where Python is the thing that breaks.
 

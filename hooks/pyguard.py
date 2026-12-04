@@ -18,6 +18,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 WIN = os.name == "nt"
 CMD_POS = r'(?:^|[;&|(\n`]|\$\()\s*(?:\w+=\S*\s+)*(?:(?:sudo|time|exec|xargs|uv run)\s+)*'
@@ -95,6 +96,27 @@ def post_hint(out):
             return f"Module `{mod}` is importable from: {', '.join(have)}. Run the script with that interpreter."
         return f"No known interpreter has `{mod}`. Ask before installing it (auto mode refuses pip installs)."
     return None
+
+
+EXC_LINE = re.compile(r'^(?:[\w.]+\.)?([A-Z]\w*(?:Error|Exception))(?::\s*(.*))?$', re.M)
+
+
+def log_failure(out, cmd, hinted, home=None):
+    """Append a Python traceback to the failure log that scripts/learn.py reads at refresh time."""
+    if "Traceback (most recent call last)" not in out:
+        return None
+    hits = EXC_LINE.findall(out)
+    if not hits:
+        return None
+    exc, msg = hits[-1]
+    home = home or os.environ.get("PYTHONWRIGHT_HOME") or os.path.join(os.path.expanduser("~"), ".pythonwright")
+    os.makedirs(home, exist_ok=True)
+    rec = {"t": time.strftime("%Y-%m-%dT%H:%M:%S"), "exc": exc, "msg": (msg or "").strip()[:200],
+           "cmd": cmd[:200], "hinted": bool(hinted)}
+    path = os.path.join(home, "failures.jsonl")
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(rec) + "\n")
+    return path
 
 
 def interpreters(cwd=None):
@@ -183,7 +205,12 @@ def main(argv):
         elif verdict:
             emit("PreToolUse", additionalContext="[pythonwright] " + verdict[1])
     elif mode == "post":
-        hint = post_hint(tool_output(ev.get("tool_response")))
+        out = tool_output(ev.get("tool_response"))
+        hint = post_hint(out)
+        try:
+            log_failure(out, inp.get("command", "") or "", hint)
+        except OSError:
+            pass
         if hint:
             emit("PostToolUse", additionalContext="[pythonwright] " + hint)
     elif mode == "edit":

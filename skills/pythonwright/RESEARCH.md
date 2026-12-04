@@ -24,7 +24,7 @@ Four tracks; every refresh runs at least one query on each (scope each to the pe
 Subject (the goal and the latest thinking on reaching it):
 
 - Release notes since last check: Pillow, numpy, playwright, patchright, torch, torchaudio, opencv-python, matplotlib, Blender Python API (`<lib> release notes <month year>`, PyPI JSON `upload_time`)
-- Rerun `scripts/imports.py` and `scripts/mine.py`; research any library that entered the top 10 or any new failure class
+- Rerun `scripts/imports.py` and `scripts/mine.py`, and `scripts/learn.py` over the hook failure log (uncovered classes seen twice or more become LEARNINGS entries or rules); research any library that entered the top 10 or any new failure class
 - Official forums of each tool, platform or vendor this unit depends on (announcements, deprecations, breaking changes and known bugs often land there before the docs): discuss.python.org (Packaging and Core Development), github.com/numpy/numpy releases, devtalk.blender.org (Python API); a vendor Discourse, community site or the tool repository's GitHub Discussions. Search announcements first, then known issues, since the last check (`site:<forum host> <terms> <month>`, or Discourse `/latest.json`, a category `.rss`, `search.json?q=<terms> after:<date>`). Staff posts are primary sources; user posts are leads to confirm.
 
 Tooling (skills, plugins, MCP servers, scripts, knowledge graphs built for this subject):

@@ -60,3 +60,16 @@ class Edit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FailureLog(unittest.TestCase):
+    def test_logs_tracebacks_only(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            tb = "Traceback (most recent call last):\n  File \"x.py\", line 1\nKeyError: 'name'"
+            path = g.log_failure(tb, "python x.py", None, home=d)
+            self.assertIsNone(g.log_failure("Exit code 1", "python y.py", None, home=d))
+            with open(path, encoding="utf-8") as fh:
+                rows = [json.loads(x) for x in fh]
+            self.assertEqual([(r["exc"], r["hinted"]) for r in rows], [("KeyError", False)])
