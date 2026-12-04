@@ -1,0 +1,43 @@
+# pythonwright
+
+Helps AI coding agents write and run Python on one owner's Windows machines without repeating the failures in their own transcripts. It was built from 33,544 Python tool calls, of which about 10% failed, and every rule in it points back to a counted failure class. General Python knowledge the model already has is left out on purpose.
+
+Most of those failures were not bad code. They were shell and environment trouble: a `python -c` string that bash cut short, a cp1252 console that could not print `é`, a module installed in a different interpreter, the Windows `python3` stub that exits 49 and prints nothing, a `/tmp` path inside Python code. The [evidence summary](ai-docs/notes/evidence-summary.md) has the counts.
+
+## What you get
+
+- **The skill** ([SKILL.md](skills/pythonwright/SKILL.md)): four habits (multi-line Python goes in a file, `--help` before calling an unfamiliar script, absolute paths, look at JSON before indexing it), plus references read only when they apply:
+  - [environment.md](skills/pythonwright/references/environment.md): which interpreter has which modules, console encoding, path traps.
+  - [house-rules.md](skills/pythonwright/references/house-rules.md): conventions for new CLI scripts.
+  - [library-drift.md](skills/pythonwright/references/library-drift.md): API changes since mid-2025 in Pillow, numpy, playwright, torch, OpenCV, matplotlib and Blender.
+- **Hooks** ([hooks/](hooks/)): refuse the `python3` Store stub, warn about Git Bash paths inside Python code, and after a failure name the fix for cp1252 errors or the interpreters that do have the missing module. Python tracebacks go to a local log for the next refresh to rank.
+- **Scripts** ([scripts/](scripts/)): `mine.py` (count failure classes in transcripts), `imports.py` (rank the libraries your repos import), `learn.py` (rank logged failures the skill does not cover yet).
+
+The environment facts describe the owner's machines. On another machine, rerun `scripts/mine.py` and rewrite `references/environment.md` from your own counts; the habits and hooks carry over as they are.
+
+## Install
+
+Claude Code:
+
+```
+claude plugin marketplace add m4bwav/pythonwright
+claude plugin install pythonwright@pythonwright
+```
+
+Or copy `skills/pythonwright/` into your agent's skills folder. The skill is plain markdown, so Copilot, Codex, Cursor and Gemini CLI can read it too; the hooks need a host that runs plugin hooks.
+
+## Tests
+
+```
+py -3.14 -m unittest discover -s tests
+```
+
+The eval suite (trigger cases, decoys, and value cases with a no-skill baseline) is in [evals.json](skills/pythonwright/evals/evals.json); runs are logged in [TESTS.md](skills/pythonwright/TESTS.md).
+
+## Keeping current
+
+The skill is an evergreen unit: its library notes are re-researched every 30 days, and the failure log feeds what the next refresh looks at. See [MAINTENANCE.md](skills/pythonwright/MAINTENANCE.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
