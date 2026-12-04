@@ -32,3 +32,7 @@ Plugin-scoped hooks in [hooks/hooks.json](../../hooks/hooks.json), logic in [hoo
 A separate grader subagent found: quoted text read as commands (`git commit -m "fix; python3 ..."` was refused), the `py -3 x || python3 x` fallback refused, a real Store-installed Python mistaken for the stub, `'/tmp'` and `'/c/foo'` missed, no timeout on ruff, and serial module probes that could pass the 15 s hook timeout. All fixed: quotes are masked before command matching, the stub check looks for a `PythonSoftwareFoundation.Python.3*` package folder, probes run in parallel inside an 8 s budget. Each case is now a test.
 
 Tests: `python -m unittest discover -s tests` (9 tests).
+
+## Mac check waived (2026-12-03)
+
+Mark chose to waive the Mac run until tier 5 tests (askwright set pythonwright-scope, question mac-gate). The tier 1 gate is passed on Windows; tier 5 must run the suite on the Mac.
