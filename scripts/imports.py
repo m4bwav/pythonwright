@@ -46,7 +46,7 @@ def imports_of(path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--root", default="D:/m4bwa/Claude/Projects/Ai")
+    ap.add_argument("--root", default=".")
     ap.add_argument("--top", type=int, default=40)
     ap.add_argument("--out")
     a = ap.parse_args()
