@@ -1,17 +1,19 @@
 # pythonwright handoff
 
-Status: in progress (tier 0 done, tier 1 next)
+Status: waiting on Mark: askwright set pythonwright-scope (scope; mac-gate)
 
 Updated 2026-12-03.
 
-Done: `scripts/mine.py` written and run over all 5,179 transcripts (33,544 Python calls, 3,310 failures, ~15 s). Two classifier subagents wrote `ai-docs/notes/evidence/hooks-exits.json` and `tracebacks.json`. Merged ranking and gate verdict: `ai-docs/notes/evidence-summary.md`. Gate passes, with a surprise: the biggest preventable classes are shell/environment (cp1252, `python -c` quoting, wrong interpreter, msys paths), which overlap quirkwright; lint/type tools catch little.
+Done: tier 0 (evidence: [notes/evidence-summary.md](notes/evidence-summary.md)). Tier 1 built and merged to local main: `hooks/pyguard.py`, `hooks/hooks.json`, `scripts/replay.py`, 9 tests, `.claude-plugin/plugin.json`. Results and the dropped `bash -n` idea: [notes/tier1-guards.md](notes/tier1-guards.md). An independent grader subagent reviewed it; all its findings are fixed and tested.
 
-Next: (1) put the scope question on an askwright page (build pythonwright on the env map + habit rules, or fold env rows into quirkwright) and record the set here; (2) meanwhile tier 1, re-aimed at runtime guards (PYTHONUTF8, `-c` quote/length check, interpreter routing) plus ruff on touched files, as plugin-scoped hooks.
+Tier 1 gate: Windows Git Bash and PowerShell pass, overhead about 100 ms per call, replay catches real tier 0 classes. Open: the Mac run (SSH to 192.168.86.100 refused). Tier 2 waits on that gate.
 
-Small rulings (flagged): user-correction mining dropped (empty channel); local `git init` on branch main, no remote.
+Askwright set: `ask/pythonwright-scope` in the main clone (untracked; served at http://127.0.0.1:47631/s/38a15bb4f691/). Questions: `scope` (own env traps in pythonwright, fold into quirkwright, or hooks only) and `mac-gate` (enable SSH, waive until tier 5, or Mark runs tests himself). Read with `ask.py read ask/pythonwright-scope`.
 
-Repo: local git only, 2 commits; GitHub repo waits on Mark.
+Next, once answered: act on `mac-gate` (test over SSH or record the waiver), then tier 2 shaped by `scope`. If `scope` = fold, re-plan: env guards become quirkwright PRs.
 
-Askwright sets: none yet (scope question pending, see Next).
+Small rulings (flagged): user-correction mining dropped (empty channel); Git-path check warns rather than refuses (52 hits on successful calls; C:/tmp and D:/tmp exist); `python3` refusal skipped when a `|| python` fallback is chained.
 
-Untested since: summary counts are subagent estimates from samples of at most 120.
+Repo: local git only (main at the tier 1 merge); GitHub repo waits on Mark. Hooks are plugin-scoped and not installed anywhere.
+
+Untested since: tier 0 sub-cause counts are subagent estimates from samples of at most 120.
