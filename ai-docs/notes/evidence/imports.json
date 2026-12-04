@@ -26,7 +26,7 @@
     "gcs-gmod-fixdrv",
     "gcs-gmod-nodrv",
     "gcs-gmod-pennprompt",
-    "jennifer",
+    "(private)",
     "labs",
     "madnesswright-lab",
     "mapwright",
@@ -69,7 +69,7 @@
     "gcs-gmod-fixdrv",
     "gcs-gmod-nodrv",
     "gcs-gmod-pennprompt",
-    "jennifer",
+    "(private)",
     "labs",
     "mapwright",
     "musicwright",
@@ -137,7 +137,7 @@
    "repo_names": [
     "Avrum Electrum Project",
     "Music",
-    "jennifer",
+    "(private)",
     "technique-harvest",
     "voice-library",
     "voicewright",
@@ -169,7 +169,7 @@
     "Music",
     "_wt",
     "chartwright",
-    "jennifer",
+    "(private)",
     "penn-gmod",
     "technique-harvest"
    ]
