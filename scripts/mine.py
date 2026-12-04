@@ -5,7 +5,8 @@ Usage: mine.py [--root DIR] [--slugs a,b] [--since YYYY-MM-DD] [--out FILE] [--e
 Reads <root>/<slug>/**/*.jsonl (Claude Code transcripts). Pairs Bash/PowerShell tool
 calls that run python/py/pytest/pip/uv/ruff/mypy/pyright with their results and records
 failures: tracebacks (exception class), known error messages, nonzero exits.
-Also counts short user messages that correct Python work. Writes JSON: counts + examples.
+Writes JSON: counts + examples. (A user-correction channel was tried 2026-12-03: only 6
+short human messages in the whole corpus mention Python and none corrects it, so it was dropped.)
 Never point --root at AppData.
 """
 import argparse
@@ -19,8 +20,6 @@ from collections import Counter, defaultdict
 PY_CMD = re.compile(r'(?:^|[\s;&|(`"\'/\\])(python3?|py|pytest|pip3?|uv|uvx|ruff|mypy|pyright)(?:\.exe)?(?=[\s"\']|$)', re.I)
 EXC = re.compile(r'^(?:[\w.]+\.)?([A-Z]\w*(?:Error|Exception|Exit|Interrupt))(?::\s*(.*))?$', re.M)
 EXIT = re.compile(r'Exit code (\d+)')
-CORRECT = re.compile(r"\b(no,|don'?t|stop|wrong|instead|actually|never|I told you)\b", re.I)
-PYWORD = re.compile(r'\b(python|pip|uv|venv|pytest|traceback)\b|\.py\b', re.I)
 KNOWN = ("no module named", "command not found", "is not recognized", "resolutionimpossible",
          "externally-managed-environment", "unicodeencodeerror", "unicodedecodeerror",
          "permission denied", "syntaxerror", "can't open file", "no such file", "hook error",
@@ -96,12 +95,6 @@ def mine_file(path, root, since, st, ex, nex):
                             if len(ex[cls]) < nex:
                                 ex[cls].append({"file": rel, "ts": ts, "shell": shell, "cmd": cmd[:300],
                                                 "detail": detail, "tail": out[-500:]})
-                elif isinstance(content, str) and not d.get("isMeta"):
-                    s = content.strip()
-                    if s and not s.startswith("<") and len(s) < 1500 and CORRECT.search(s) and PYWORD.search(s):
-                        st["corrections"] += 1
-                        if len(ex["user-correction"]) < nex * 4:
-                            ex["user-correction"].append({"file": rel, "ts": ts, "text": s[:400]})
 
 
 def main():
@@ -120,7 +113,7 @@ def main():
     if not slugs:
         slugs = sorted(os.listdir(a.root))
     st = {"calls": Counter(), "shell": Counter(), "fail": Counter(), "classes": Counter(),
-          "files_per_class": defaultdict(set), "corrections": 0}
+          "files_per_class": defaultdict(set)}
     ex = defaultdict(list)
     files = 0
     for s in slugs:
@@ -128,18 +121,17 @@ def main():
             files += 1
             mine_file(f, a.root, a.since, st, ex, a.examples)
     res = {"slugs": len(slugs), "files": files, "calls": dict(st["calls"]), "shell": dict(st["shell"]),
-           "failures": dict(st["fail"]), "corrections": st["corrections"],
+           "failures": dict(st["fail"]),
            "classes": {k: {"n": v, "sessions": len(st["files_per_class"][k])} for k, v in st["classes"].most_common()},
            "examples": ex}
     data = json.dumps(res, indent=1, ensure_ascii=False)
     if a.out == "-":
         sys.stdout.write(data + "\n")
     else:
-        with open(a.out, "w", encoding="utf-8") as f:
+        with open(a.out, "w", encoding="utf-8", errors="replace") as f:
             f.write(data)
         print(json.dumps({"out": a.out, "files": files, "calls": sum(st["calls"].values()),
-                          "failures": sum(st["fail"].values()), "classes": len(st["classes"]),
-                          "corrections": st["corrections"]}))
+                          "failures": sum(st["fail"].values()), "classes": len(st["classes"])}))
 
 
 if __name__ == "__main__":

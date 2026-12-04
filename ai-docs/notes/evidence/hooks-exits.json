@@ -1,0 +1,39 @@
+{
+ "_meta": {"source": "scripts/mine.py --examples 120 (2026-12-03), 5179 transcripts, 3305 failures; shares estimated from the example sample per class", "class_totals": {"msg:hook error": 806, "exit:2": 483, "exit:1": 481, "exit:?": 100, "msg:denied": 60, "exit:128": 29, "exit:49": 18, "msg:timed out": 18}},
+ "msg:hook error": {"sample_n": 120, "subcauses": [
+  {"name": "heredoc doubled-backslash hook refusal (csproj Include=\"..\\\\..\\\\\" paths, regex escapes, '\\\\n' in Python heredocs)", "share": 0.97, "tag": "house-rule", "prevent": "Write Python/C#/XML with backslashes via the Write tool or chr(92), never inside a Bash heredoc", "example_cmd": "python - <<'EOF' ... '<Compile Include=\"..\\\\..\\\\Assets\\\\...'"},
+  {"name": "other PreToolUse hook refusals", "share": 0.03, "tag": "house-rule", "prevent": "Read the hook message and use the suggested route", "example_cmd": "varied"}]},
+ "exit:2": {"sample_n": 120, "subcauses": [
+  {"name": "bash quoting: unexpected EOF looking for matching quote (python -c with nested quotes/apostrophes)", "share": 0.46, "tag": "environment", "prevent": "Put multi-line Python in a file or quoted heredoc instead of python -c \"...\"", "example_cmd": "python -c \"... it's ...\""},
+  {"name": "argparse unrecognized argument (invented flag like --json, --recipe, --systems, positional after flag)", "share": 0.28, "tag": "model-knowledge", "prevent": "Run the script's --help (or read SKILL.md usage) before first call; scripts list flags in usage", "example_cmd": "phw.py trace logo.png --json"},
+  {"name": "argparse invalid choice / missing required arg", "share": 0.08, "tag": "model-knowledge", "prevent": "Check subcommand list in usage line before calling", "example_cmd": "grw.py <unknown-subcommand>"},
+  {"name": "script's own exit 2 for a legit refusal (lint failed, missing provenance, file exists, no recipe.json)", "share": 0.18, "tag": "not-python", "prevent": "Treat as a designed gate: read the message and supply the asked-for input", "example_cmd": "mpw.py check out/dng -> no recipe.json"}]},
+ "exit:1": {"sample_n": 120, "subcauses": [
+  {"name": "script's own nonzero exit for a legit check result (FAIL/ERROR/ok:false, measure drift, lint findings, citation checks)", "share": 0.80, "tag": "not-python", "prevent": "Nothing to fix in Python; expected signal from check scripts", "example_cmd": "vw.py measure lines/ -> 1 drift"},
+  {"name": "environment probes failing (python3/which/pip list, missing tool)", "share": 0.08, "tag": "environment", "prevent": "Use `python` (not python3) on this machine; probe once and record", "example_cmd": "python3 -m pip list | grep pillow"},
+  {"name": "JSON parse of empty/non-JSON output (Expecting value)", "share": 0.05, "tag": "tool", "prevent": "Check returncode/stdout before json.loads; a test would catch it", "example_cmd": "check.py psd -> Expecting value line 1"},
+  {"name": "git error inside a compound command (local changes would be overwritten)", "share": 0.04, "tag": "not-python", "prevent": "Commit/stash before pull; run git separately", "example_cmd": "git pull && python ..."},
+  {"name": "grep no-match exit 1 at end of pipeline", "share": 0.03, "tag": "not-python", "prevent": "Append || true when no match is acceptable", "example_cmd": "python x.py | grep foo"}]},
+ "exit:?": {"sample_n": 100, "subcauses": [
+  {"name": "Python traceback via stdin/heredoc (AssertionError in inline checks, playwright errors)", "share": 0.34, "tag": "tool", "prevent": "Move inline assert scripts into tests that run under pytest", "example_cmd": "python - <<'EOF' ... assert ..."},
+  {"name": "PowerShell 'command line is too long' (pwsh refuses even python --version)", "share": 0.12, "tag": "environment", "prevent": "When pwsh reports line too long, switch to the Bash tool; environment block is oversized", "example_cmd": "python --version (PowerShell)"},
+  {"name": "user rejected / no permission / auto-mode block", "share": 0.09, "tag": "not-python", "prevent": "Not a Python failure", "example_cmd": "varied"},
+  {"name": "worktree isolation or shell cwd reset", "share": 0.09, "tag": "house-rule", "prevent": "Use absolute paths and stay inside the assigned worktree", "example_cmd": "cd other-repo && python ..."},
+  {"name": "ENAMETOOLONG uv_spawn", "share": 0.03, "tag": "environment", "prevent": "Pass long data through a file, not argv", "example_cmd": "python -c '<huge>'"},
+  {"name": "misc (local server connection reset, blocked sleep, protected Remove-Item, lint gate)", "share": 0.33, "tag": "not-python", "prevent": "Read the specific message; mostly harness or service state", "example_cmd": "comfy get_json -> WinError 10054"}]},
+ "exit:49": {"sample_n": 18, "subcauses": [
+  {"name": "python3 hits the Windows Store alias stub (Python was not found)", "share": 0.83, "tag": "environment", "prevent": "Use `python` or `py -3` on this machine, never python3", "example_cmd": "python3 -c \"import PIL\""},
+  {"name": "misattributed (git status / ls output containing 49)", "share": 0.17, "tag": "not-python", "prevent": "n/a", "example_cmd": "git status --short"}]},
+ "exit:128": {"sample_n": 29, "subcauses": [
+  {"name": "git index.lock held (concurrent sessions on vault/shared clone)", "share": 0.30, "tag": "environment", "prevent": "Use own worktree; retry after lock clears, never delete lock blindly", "example_cmd": "git commit (everlast vault)"},
+  {"name": "not a git repository (cwd not a repo)", "share": 0.25, "tag": "not-python", "prevent": "Check cwd / use git -C <repo>", "example_cmd": "cd output/video && git ..."},
+  {"name": "non-fast-forward / dirty tree / worktree remove with changes / bad revision", "share": 0.30, "tag": "not-python", "prevent": "git status first; rebase or commit before pull", "example_cmd": "git pull --ff-only"},
+  {"name": "python step succeeded, trailing git failed (misattributed)", "share": 0.15, "tag": "not-python", "prevent": "n/a", "example_cmd": "python edit.py && git commit"}]},
+ "msg:denied": {"sample_n": 60, "subcauses": [
+  {"name": "auto-mode classifier denial (pip install, git clone, uv sync, sed on files, external scripts)", "share": 0.80, "tag": "not-python", "prevent": "Expect installs/clones to need approval; ask or use allowed route", "example_cmd": "python -m pip install yt-dlp"},
+  {"name": "batch/range operation flagged", "share": 0.18, "tag": "not-python", "prevent": "Re-run without flagged items", "example_cmd": "batch file edits"},
+  {"name": "other", "share": 0.02, "tag": "not-python", "prevent": "n/a", "example_cmd": "varied"}]},
+ "msg:timed out": {"sample_n": 18, "subcauses": [
+  {"name": "dangerous rm with variable glob ($B/*.png) needs approval, approval timed out", "share": 0.40, "tag": "house-rule", "prevent": "Use literal absolute paths, or ${VAR:?} guards, for rm", "example_cmd": "rm -f $T/*"},
+  {"name": "approval-required action (git worktree remove --force, checkout --) timed out unattended", "share": 0.60, "tag": "not-python", "prevent": "Avoid force-removal in unattended runs; list what to delete instead", "example_cmd": "git worktree remove --force ../x"}]}
+}
