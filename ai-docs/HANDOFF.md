@@ -1,6 +1,6 @@
 # pythonwright handoff
 
-Status: in progress (tier 5 gate: one case left)
+Status: waiting on Mark: askwright ask/pythonwright-repo (create the GitHub repo) before tier 6
 
 Updated 2026-12-04.
 
@@ -15,7 +15,9 @@ Done and merged to local main:
 
 - Tier 5 (merged): eval suite run with `evals-results/run_ab.py` + `stats.py` (TESTS.md T-20261204-1, -2). Triggers 6/6, decoys 0/6, outcome cases correct in both arms; with the skill, fewer failed calls (0-1 vs 1-2.7 per run) and outcome-1 44% faster and 16% cheaper after C-20261204-1 (UTF-8 habit in SKILL.md). Brand scan clean; README, SECURITY.md, LICENSE in.
 
-Next: the tier 5 gate's one failing case, action-1 (skill fires 3/6 on "Using Python, count rows"; .py evidence 3/6 vs baseline 2/6). Have a different subagent judge whether the case should measure failed calls instead of the .py habit, or tune once more, then rerun. Then the evergreen-worth verdict (A/B data above points to KEEP) and tier 6. Mac test run still needs SSH (Ai/mac-server/ask/mac-ssh).
+- Tier 5 gate passed (T-20261204-3, 7/7): action-1 rewritten after an independent judge ruled the old prompt a valid one-liner; now passes 3/3. Worth verdict KEEP. Runner now in the repo: `skills/pythonwright/evals/run_case.py CASE_ID` (the old gitignored runner was lost with its worktree; keep runners out of evals-results/).
+
+Next: tier 6 (repo, CI, release, installed copy, catalog), all after Mark answers the repo question. Mac test run still needs SSH (Ai/mac-server/ask/mac-ssh).
 
 Waiting on Mark: askwright `ask/pythonwright-repo` (create GitHub repo: public, private, or later), served at http://127.0.0.1:47631/s/27b74edbfa2f/. README and CI ship after it; tests can run before.
 
