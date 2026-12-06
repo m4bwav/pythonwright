@@ -17,6 +17,10 @@ The environment facts describe the owner's machines. On another machine, rerun `
 
 ## Install
 
+New to this? Start with [Getting started](https://github.com/m4bwav/pythonwright/wiki/Getting-Started).
+
+The hooks and scripts need [Python 3.9 or later](https://github.com/m4bwav/pythonwright/wiki/Install-Python); on Windows the hooks start it with `py -3`. The skill alone needs nothing. Errors and fixes: [Troubleshooting](https://github.com/m4bwav/pythonwright/wiki/Troubleshooting).
+
 Claude Code:
 
 ```
