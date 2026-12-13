@@ -15,3 +15,10 @@ Write an entry the moment a real signal happens: a user correction, the same err
 - Scope: skill | repo:<slug> | env:<name> | global
 - Status: active · helpful 1 · harmful 0 · last_confirmed 2026-12-03
 -->
+
+### L-002 · 2026-12-14 · `isolated-mode-ignores-pythonioencoding`: `python -I` drops PYTHONIOENCODING, so cp1252 errors come back
+- Observation: `PYTHONIOENCODING=utf-8 python -I script.py` still raised `UnicodeEncodeError: 'charmap' codec can't encode character '\u200b'` on a Windows console. `-I` (isolated mode, used for scripts that read downloaded files) ignores every PYTHON* environment variable.
+- Rule: in any script run with `-I`, put `sys.stdout.reconfigure(encoding='utf-8')` at the top instead of relying on the environment variable.
+- Evidence: parcelwright hand-pulls session, Clayton and Stockbridge agenda scans, 2026-12-14.
+- Scope: skill
+- Status: active · helpful 0 · harmful 0 · last_confirmed 2026-12-14
