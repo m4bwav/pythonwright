@@ -20,6 +20,13 @@ From 20 of the owner's existing plugin scripts ([survey](../../../ai-docs/notes/
 - State the minimum version in the docstring, "Python 3.9+" (7).
 - pathlib over `os.path` (12 vs 13: mixed, so match the file you edit).
 
+## State files a script reads, changes and writes back
+<!-- harvestwright: mini-agent https://github.com/MiniMax-AI/Mini-Agent tier - 2026-12-22 -->
+
+- Only a missing file (`FileNotFoundError`) means "start empty". If the file is there but cannot be read, stop with its path and a non-zero exit, and leave it alone. `except (OSError, ValueError): return {}` in the loader makes the next save replace everything in the file with the one new entry, and the command still exits 0.
+- That handler is fine where nothing is written back, or where the file is a cache the script can rebuild.
+- Seen on 2026-12-22 in 11 places in six of the owner's public repos, each read by hand. The worst: a stray comma in Claude Code's `settings.json`, and tokenwright's `tidy.py unpark` left `{}`.
+
 ## Tests
 
 - Top-level `tests/` folder, `test_<script>.py`, the script imported after `sys.path.insert`.
