@@ -4,6 +4,10 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-1 · 2026-12-22 · House rule: a state file that cannot be read is not an empty one (0.1.1)
+- because: the fault was found in MiniMax-AI/Mini-Agent (https://github.com/MiniMax-AI/Mini-Agent), then in 11 places in six other public repositories.
+- files: references/house-rules.md (State files a script reads, changes and writes back)
+
 ### C-20261204-2 · 2026-12-04 · Description covers quick one-off Python tasks
 - because: T-20261204-1, T-20261204-2
 - files: SKILL.md (frontmatter description)
