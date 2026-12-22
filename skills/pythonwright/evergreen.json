@@ -16,7 +16,7 @@
  "interval_days": 30,
  "last_checked": "2026-12-03",
  "next_due": "2027-01-02",
- "verify_at_use": true,
+ "verify_at_use": false,
  "volatile_claims": [
   {
    "claim": "Bare python resolves to the voxmel-lab venv; py -3.14 is the full system Python",

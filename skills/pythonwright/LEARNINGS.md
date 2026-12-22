@@ -6,19 +6,10 @@ Write an entry the moment a real signal happens: a user correction, the same err
 
 ## Active
 
-<!-- Example (delete once you have a real entry):
-### L-001 · 2026-12-03 · One-line lesson in plain words
-- Trigger: what happened, with dates or counts
-- Hypothesis: why
-- Rule: the shortest instruction that prevents the trigger
-- Evidence: C-20261203-1, T-20261203-1, confirmed 2026-12-03
-- Scope: skill | repo:<slug> | env:<name> | global
-- Status: active · helpful 1 · harmful 0 · last_confirmed 2026-12-03
--->
-
 ### L-002 · 2026-12-14 · `isolated-mode-ignores-pythonioencoding`: `python -I` drops PYTHONIOENCODING, so cp1252 errors come back
-- Observation: `PYTHONIOENCODING=utf-8 python -I script.py` still raised `UnicodeEncodeError: 'charmap' codec can't encode character '\u200b'` on a Windows console. `-I` (isolated mode, used for scripts that read downloaded files) ignores every PYTHON* environment variable.
+- Trigger: `PYTHONIOENCODING=utf-8 python -I script.py` still raised a `UnicodeEncodeError` ('charmap' codec, a zero-width space) on a Windows console.
+- Hypothesis: `-I` (isolated mode, used for scripts that read downloaded files) ignores every PYTHON* environment variable.
 - Rule: in any script run with `-I`, put `sys.stdout.reconfigure(encoding='utf-8')` at the top instead of relying on the environment variable.
-- Evidence: parcelwright hand-pulls session, Clayton and Stockbridge agenda scans, 2026-12-14.
+- Evidence: a scan of two downloaded agendas, 2026-12-14
 - Scope: skill
 - Status: active · helpful 0 · harmful 0 · last_confirmed 2026-12-14
