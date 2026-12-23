@@ -6,7 +6,7 @@ Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (ID
 
 ### C-20261223-1 · 2026-12-23 · A time limit that ends the whole tree, and program paths for cmd.exe (0.2.0)
 - because: R-20261223-1
-- files: scripts/run_limited.py (new), references/house-rules.md (A time limit on another program), references/environment.md (Paths), SKILL.md (Writing a tool script), hooks/pyguard.py (post_hint), tests/test_run_limited.py (new), tests/test_pyguard.py
+- files: scripts/run_limited.py (new), references/house-rules.md (A time limit on another program), references/environment.md (Which interpreter: `-I` and `-P`; Paths: programs, names in `os.environ`), SKILL.md (Writing a tool script), hooks/pyguard.py (post_hint), tests/test_run_limited.py (new), tests/test_pyguard.py
 - `run_limited` takes the arguments of `subprocess.run`, but at the limit it ends everything the command started: with a job object on Windows, with the process group elsewhere. The rule "forward slashes in Windows paths" now names its exception. The cp1252 hint fires on the error's own line only: before, reading a file that mentions the error set it off (38 times in 45 days; all 78 real failures keep it).
 
 ### C-20261222-1 · 2026-12-22 · House rule: a state file that cannot be read is not an empty one (0.1.1)

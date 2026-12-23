@@ -11,6 +11,8 @@ Windows PC, mapped 2026-12-03 ([full map](../../../ai-docs/notes/interpreter-map
 - **uv** is `D:/Tools/uv/uv.exe` (0.12); its Pythons 3.9 to 3.14 are under `D:/Tools/uv/python`, mostly bare. For a one-off dependency prefer `uv run --with PKG`.
 - After `No module named X`, the hook names the interpreters that have X. Switch interpreter; do not install.
 
+`python -I` also leaves out the user's own site folder, so a module installed there is "missing" (numpy with `python` 3.14 here). `python -P` finds it and still keeps the script's and the current folder off the path. (measured 2026-12-23)
+
 When probing for a module, run the probe from a clean folder: a stray `torch/` folder in the temp directory makes `find_spec` report torch where it is absent.
 
 ## Console encoding
@@ -22,6 +24,7 @@ stdout is **cp1252 in Git Bash** and utf-8 in PowerShell; `PYTHONUTF8` is not se
 - **No Git Bash paths inside Python code.** `/tmp/x` and `/c/Users/...` are translated for command arguments, not inside the code. Use `C:/Users/...` forward-slash drive paths, or `tempfile.gettempdir()`. (`C:/tmp` and `D:/tmp` exist, so `/tmp` sometimes seems to work, but only while Python alone touches the file.) (row 8)
 - Use forward slashes in Windows paths in code and raw strings for regex; build a literal backslash with `chr(92)` when the code passes through a shell.
 - **Not in the path of a program you start.** `venv/Scripts/python.exe` with `shell=True` or `os.system` gives "'venv' is not recognized", because cmd.exe reads the `/` as an option; from a list it fails with WinError 2 in Claude Code's shells. `str(Path("venv/Scripts/python.exe"))` works in both, and so does the full path. (measured 2026-12-23)
+- `os.environ` holds its names in capitals on Windows. To start a program without a variable use `env.pop(name.upper(), None)`: a filter that compares with the name as written leaves the variable in, without an error. (2026-12-23)
 - Scripts and inputs by absolute path; the shell's cwd resets between tool calls. (row 6)
 
 ## One-liners
