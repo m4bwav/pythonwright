@@ -37,6 +37,7 @@ class Post(unittest.TestCase):
     def test_cp1252(self):
         out = "UnicodeEncodeError: 'charmap' codec can't encode character"
         self.assertIn("PYTHONUTF8", g.post_hint(out))
+        self.assertIsNone(g.post_hint('  "prompt": "My script crashes with ' + out + '"'))  # a file about it was read
 
     def test_clean(self):
         self.assertIsNone(g.post_hint("all good"))

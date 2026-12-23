@@ -20,6 +20,12 @@ From 20 of the owner's existing plugin scripts ([survey](../../../ai-docs/notes/
 - State the minimum version in the docstring, "Python 3.9+" (7).
 - pathlib over `os.path` (12 vs 13: mixed, so match the file you edit).
 
+## A time limit on another program
+
+- `subprocess.run(..., timeout=N)` ends only the process it started. With `shell=True`, npm, a `.cmd` or a program that starts others, the work goes on after the limit. On Windows a call that captures output does not even come back before the work is done: a limit of 2 s on a program of 12 s came back after 12.1 s. A test run left like that held 150 GB of memory for two hours.
+- Use `run_limited(cmd, timeout, ...)` from [run_limited.py](../scripts/run_limited.py). It is one file to copy beside your script. Arguments, result and errors are those of `subprocess.run`; at the limit everything the command started is ended and the call is back (2.0 to 2.1 s in the same test, for eleven ways to start the program).
+- `subprocess.run` is enough for a program started from a list that starts no others.
+
 ## State files a script reads, changes and writes back
 <!-- harvestwright: mini-agent https://github.com/MiniMax-AI/Mini-Agent tier - 2026-12-22 -->
 
