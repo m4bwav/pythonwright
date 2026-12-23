@@ -60,6 +60,17 @@ Best sources (primary first): <official docs / changelog / official forums of th
 
 Newest first. One entry per material finding. `Track` is subject, tooling, practice, or testing. Full per-library findings with sources and dates: [ai-docs/notes/research/](../../ai-docs/notes/research/).
 
+### R-20261223-1 · 2026-12-23 · What a time limit in subprocess.run ends, and which program paths start
+- Summary: limit 2 s, program of 12 s, Python 3.14.6 on Windows 11. `subprocess.run` was back after 12.1 to 12.5 s with captured output through a shell, npm, a program's child or an orphan of it; without a pipe after 2.0 s with the program still running. Ended in time: a program started from a list, through `py` or from a venv. On Linux (3.14.4) the call is back in time and the program goes on in the same cases.
+- Three ways to end the tree: `taskkill /T` right after the limit misses a program whose parent has ended (12.2 s) and does nothing when the script itself is killed. A job object that ends its processes when it is closed got all twelve cases, in 2.0 to 2.1 s. `killpg` on a session of its own does the same on Linux, except when the script is killed or a program opens one more session.
+- The command starts suspended and runs once it is in the job, so no child can start outside it. 60 starts beside 48 busy processes: none got out. 200 commands from 24 threads and 100 in a row: right answers, no handle left open.
+- Paths: through cmd.exe `venv/Scripts/python.exe` and `./venv/Scripts/python.exe` fail, backslashes and full paths work. From a list the first fails when `NoDefaultCurrentDirectoryInExePath` is set, as in Claude Code's shells.
+- Not built: a hint in the edit hook for `shell=True` with `timeout=`. In 45 days of transcripts 3 of 4,954 written or edited Python files held such a call.
+- Track: subject
+- Sources: own runs; https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects; https://docs.python.org/3/library/subprocess.html#subprocess.run
+- Magnitude: 0.3
+- Applied: C-20261223-1
+
 ### R-20261203-5 · 2026-12-03 · Practice: explicit UTF-8 and UTF-8 mode
 - Summary: Claude Code's issue on `open()` without `encoding=` on Windows was closed as not planned; the corruption is silent. Agents' captured output is cp1252 on Windows. Keep both rules (environment.md).
 - Track: practice

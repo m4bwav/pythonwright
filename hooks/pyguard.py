@@ -85,7 +85,7 @@ def pre_verdict(cmd, win=WIN, stub=None):
 
 
 def post_hint(out):
-    if "UnicodeEncodeError" in out and "charmap" in out:
+    if re.search(r"^\s*UnicodeEncodeError: 'charmap' codec", out, re.M):  # the error's own line, not a text about it
         return ("cp1252 console: rerun with `PYTHONUTF8=1` (bash) / `$env:PYTHONUTF8=1` (PowerShell) or `python -X utf8`; "
                 "in scripts you own, call sys.stdout.reconfigure(encoding='utf-8').")
     m = re.search(r"No module named '([\w.]+)'", out)

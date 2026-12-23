@@ -2,7 +2,9 @@
 
 Status: finished (rerun tier 5's A/B with `skills/pythonwright/evals/run_case.py` when a new model ships)
 
-Updated 2026-12-04 (session 3).
+Updated 2026-12-23.
+
+0.2.0 (2026-12-23): `skills/pythonwright/scripts/run_limited.py`, a time limit that ends the whole tree, with tests on Windows and Linux; macOS runs the same code as Linux and was not tried.
 
 Done and merged to local main:
 - Tier 0 evidence ([notes/evidence-summary.md](notes/evidence-summary.md)).
