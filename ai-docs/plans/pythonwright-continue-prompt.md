@@ -1,6 +1,6 @@
 # pythonwright continue prompt
 
-Work from `d:/m4bwa/Claude/Projects/Ai/pythonwright`.
+Work from the repository root.
 
 Goal: a thin evergreen agent plugin that makes agents write better Python on Mark's machines, built only from evidence, never a summary of general Python the model already knows. Plan with tiers, gates and exit criteria: `ai-docs/plans/pythonwright-plan.md`.
 
@@ -12,4 +12,4 @@ Goal: a thin evergreen agent plugin that makes agents write better Python on Mar
 4. Stop before anything that needs the owner. Kinds of decision that wait on Mark: creating the GitHub repository or making it public; installing hooks into the user-level settings (they run in every session of every project); cutting or widening scope when the evidence gate comes out weak or surprising; publishing to any package registry. Put these on an askwright page, record the set in HANDOFF.md, and carry on with other work. Small rulings (names, file layout, thresholds) are decided and flagged in HANDOFF.md.
 5. Stop early if HANDOFF.md says `Status: finished` or nothing can move without the owner; say what waits. When nothing can move, write `Status: waiting on Mark: <what>` in HANDOFF.md and leave that line as it is while nothing changed (no "session N also" notes): the driver stops on it and wakes when an answer lands. Waiting on one item while other items can move is not this status.
 6. Before handing over, audit what was promised against confirmed state (tests rerun, commits pushed, PRs merged), not against what was started.
-7. To hand over: run the wrap-up (evergreen-wrapup, if installed), add a log event (`everlast.py log`), update HANDOFF.md, and only then print the start command: `Execute D:/m4bwa/Claude/Projects/Ai/pythonwright/ai-docs/plans/pythonwright-continue-prompt.md`. State goes in HANDOFF.md, never in this file.
+7. To hand over: run the wrap-up (evergreen-wrapup, if installed), add a log event (`everlast.py log`), update HANDOFF.md, and only then print the start command: `Execute ai-docs/plans/pythonwright-continue-prompt.md`. State goes in HANDOFF.md, never in this file.
