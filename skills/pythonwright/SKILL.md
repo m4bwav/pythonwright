@@ -21,7 +21,7 @@ Which interpreter has which modules, the console encoding, `python` vs `py` vs `
 
 ## Writing a tool script
 
-Conventions shared by the owner's existing CLI scripts (argument style, JSON output, exit codes, tests): [references/house-rules.md](references/house-rules.md). Follow them when writing a new script for a plugin or repo of theirs. A time limit on another program: copy [scripts/run_limited.py](scripts/run_limited.py); `subprocess.run(timeout=)` ends only the shell and leaves the program running.
+Conventions shared by the owner's existing CLI scripts (argument style, JSON output, exit codes, tests): [references/house-rules.md](references/house-rules.md). Follow them when writing a new script for a plugin or repo of theirs. A time limit on another program: copy [scripts/run_limited.py](scripts/run_limited.py); `subprocess.run(timeout=)` ends only the shell and leaves the program running. A script that starts ffmpeg or ssh gets `stdin=subprocess.DEVNULL` in the call; [scripts/child_stdin.py](scripts/child_stdin.py) finds the calls without it.
 
 ## Libraries
 

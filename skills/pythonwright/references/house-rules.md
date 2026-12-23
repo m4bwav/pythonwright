@@ -26,6 +26,13 @@ From 20 of the owner's existing plugin scripts ([survey](../../../ai-docs/notes/
 - Use `run_limited(cmd, timeout, ...)` from [run_limited.py](../scripts/run_limited.py). It is one file to copy beside your script. Arguments, result and errors are those of `subprocess.run`; at the limit everything the command started is ended and the call is back (2.0 to 2.1 s in the same test, for eleven ways to start the program).
 - `subprocess.run` is enough for a program started from a list that starts no others.
 
+## What another program reads
+
+- A program started with `subprocess.run([...])` inherits the standard input of your script. ffmpeg reads key presses from it: in `while read f; do python tool.py "$f"; done` it eats the rest of the list, and a `q` in there ends the file early, with exit code 0 and no message. ssh eats the list too.
+- Say it in every call: `stdin=subprocess.DEVNULL`, or `input=...` when the program has to read something. Leave it out only for a program the user types into.
+- [child_stdin.py](../scripts/child_stdin.py) lists the calls that say nothing (`--only ffmpeg,ssh` for the files that mention these) and exits with 1 when there are any, so a test can hold the rule.
+- Seen on 2026-12-23 in eleven of the owner's repositories that call ffmpeg.
+
 ## State files a script reads, changes and writes back
 <!-- harvestwright: mini-agent https://github.com/MiniMax-AI/Mini-Agent tier - 2026-12-22 -->
 

@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261223-2 · 2026-12-23 · A check for programs that read the caller's standard input (0.3.0)
+- because: eleven repositories that call ffmpeg had the fault: in a shell loop the list was lost, and a `q` on the input cut a file short with exit code 0.
+- files: scripts/child_stdin.py (new), references/house-rules.md (What another program reads), SKILL.md (Writing a tool script), hooks/pyguard.py (three calls), tests/test_child_stdin.py (new), README.md
+- `child_stdin.py` lists every call that starts a program without `stdin=` or `input=`, through `subprocess`, `asyncio` and `run_limited`, also under another name. A test shows the loss (one round of three) and the cure (three of three), another keeps this repository's own scripts clean.
+
 ### C-20261223-1 · 2026-12-23 · A time limit that ends the whole tree, and program paths for cmd.exe (0.2.0)
 - because: R-20261223-1
 - files: scripts/run_limited.py (new), references/house-rules.md (A time limit on another program), references/environment.md (Which interpreter: `-I` and `-P`; Paths: programs, names in `os.environ`), SKILL.md (Writing a tool script), hooks/pyguard.py (post_hint), tests/test_run_limited.py (new), tests/test_pyguard.py
