@@ -12,6 +12,7 @@ Most of those failures were not bad code. They were shell and environment troubl
   - [library-drift.md](skills/pythonwright/references/library-drift.md): API changes since mid-2025 in Pillow, numpy, playwright, torch, OpenCV, matplotlib and Blender.
 - **Hooks** ([hooks/](hooks/)): refuse the `python3` Store stub, warn about Git Bash paths inside Python code, and after a failure name the fix for cp1252 errors or the interpreters that do have the missing module. Python tracebacks go to a local log for the next refresh to rank.
 - **A time limit that holds** ([run_limited.py](skills/pythonwright/scripts/run_limited.py)): one function to copy into your own scripts. `subprocess.run(timeout=)` ends the shell and leaves the program running; `run_limited` ends everything the command started, on Windows, macOS and Linux.
+- **A check for inherited input** ([child_stdin.py](skills/pythonwright/scripts/child_stdin.py)): lists the calls in your scripts that start a program without saying what it reads. In a shell loop ffmpeg and ssh eat the list, and a stray `q` cuts an ffmpeg file short without an error.
 - **Scripts** ([scripts/](scripts/)): `mine.py` (count failure classes in transcripts), `imports.py` (rank the libraries your repos import), `learn.py` (rank logged failures the skill does not cover yet).
 
 The environment facts describe the owner's machines. On another machine, rerun `scripts/mine.py` and rewrite `references/environment.md` from your own counts; the habits and hooks carry over as they are.

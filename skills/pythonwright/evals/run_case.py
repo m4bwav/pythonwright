@@ -24,7 +24,7 @@ def run_once(case, arm, model, out, n):
            "--allowedTools", ",".join(case.get("tools", []) + ["Skill", "Read"])]
     if arm == "with":
         cmd += ["--plugin-dir", str(REPO)]
-    p = subprocess.run(cmd, cwd=work, capture_output=True, text=True,
+    p = subprocess.run(cmd, cwd=work, stdin=subprocess.DEVNULL, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=600)
     (out / f"{arm}-{n}.jsonl").write_text(p.stdout, encoding="utf-8")
     fired = wrote_py = False

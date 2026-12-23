@@ -127,7 +127,7 @@ def interpreters(cwd=None):
         cands.append(os.path.join(base, "Scripts", "python.exe") if WIN else os.path.join(base, "bin", "python"))
     if WIN and shutil.which("py"):
         try:
-            r = subprocess.run(["py", "-0p"], capture_output=True, text=True, timeout=3)
+            r = subprocess.run(["py", "-0p"], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=3)
             cands += [ln.split()[-1] for ln in r.stdout.splitlines() if ln.strip().endswith(".exe")]
         except (OSError, subprocess.TimeoutExpired):
             pass
@@ -148,7 +148,7 @@ def interpreters_with(mod, budget=8.0):
     procs = []
     for exe in interpreters():
         try:
-            procs.append((exe, subprocess.Popen([exe, "-c", code], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)))
+            procs.append((exe, subprocess.Popen([exe, "-c", code], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)))
         except OSError:
             pass
     end, have = time.monotonic() + budget, []
@@ -167,7 +167,7 @@ def edit_problem(path):
     ruff = shutil.which("ruff")
     if ruff:
         try:
-            r = subprocess.run([ruff, "check", "--select", "E9,F63,F7,F82", "--output-format", "concise", "-q", path],
+            r = subprocess.run([ruff, "check", "--select", "E9,F63,F7,F82", "--output-format", "concise", "-q", path], stdin=subprocess.DEVNULL,
                                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10)
         except (OSError, subprocess.TimeoutExpired):
             return None
