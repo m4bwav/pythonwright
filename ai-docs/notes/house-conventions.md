@@ -1,6 +1,6 @@
 # House conventions for Mark's Python CLI tools
 
-Measured 2026-12-03 by grep over 20 scripts (paths relative to `D:/m4bwa/Claude/Projects/Ai/`). Counts are what the code does, not what docs claim.
+Measured 2026-12-03 by grep over 20 scripts (paths relative to the folder that holds this clone). Counts are what the code does, not what docs claim.
 
 Sample: askwright `skills/askwright/scripts/ask.py`, `scripts/budget.py`; chainwright `chain.py`, `chain_report.py`, `chain_lanes.py`; evergreen `scripts/evergreen.py`, `evergreen_wrapup.py`, `evergreen_worth.py`; everlast `scripts/everlast.py`, `eval_summary.py`; harvestwright `hw.py`; quirkwright `qw.py`; tokenwright `tw.py`, `tidy.py`, `scripts/ab_eval.py`; focuswright `scripts/fw.py`; lifewright `scripts/lw.py`; pythonwright `scripts/mine.py`, `scripts/replay.py`, `hooks/pyguard.py`.
 

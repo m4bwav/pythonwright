@@ -1,6 +1,6 @@
 {
  "ok": true,
- "root": "D:/m4bwa/Claude/Projects/Ai",
+ "root": "..",
  "modules": [
   {
    "module": "PIL",
