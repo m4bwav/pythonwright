@@ -78,6 +78,10 @@ class Limited(unittest.TestCase):
         self.assertEqual((got.exception.returncode, got.exception.stderr.strip()), (3, b"err"))
         with self.assertRaises(FileNotFoundError):
             run_limited(["no-such-program-here"], 5)
+        for kw in ({"input": b"a", "stdin": subprocess.DEVNULL}, {"capture_output": True, "stderr": subprocess.STDOUT}):
+            for f in (run_limited, subprocess.run):
+                with self.subTest(kw, f=f.__name__), self.assertRaises(ValueError):
+                    f([sys.executable, "-V"], timeout=30, **kw)
 
     def test_what_a_command_leaves_running_in_time_goes_on(self):
         r = run_limited([sys.executable, "-c", START.format(how="Popen", then="import time; time.sleep(1)"), str(self.beat), str(self.dots)], 30, stdout=subprocess.DEVNULL)

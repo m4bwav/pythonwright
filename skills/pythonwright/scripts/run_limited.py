@@ -8,7 +8,8 @@ Windows a call that captures output comes back only when the program is done. Co
 Arguments, result and errors are those of subprocess.run. At the limit it ends the command with everything that started, keeps the output
 so far in the TimeoutExpired it raises, and is back at once. What a command leaves behind when it ends in time goes on running.
 On Windows the command also ends when your script is killed. On macOS and Linux it runs in a session of its own (no terminal to ask from),
-and a program that opens one more session, as a daemon or a run_limited inside this one does, is not ended.
+and a program that opens one more session, as a daemon or a run_limited inside this one does, is not ended. Nowhere is what a service
+starts on its behalf (WMI, a task scheduler, Docker).
 """
 import ctypes
 import os
@@ -49,8 +50,12 @@ def _tree(p):
 
 def run_limited(cmd, timeout, input=None, capture_output=False, check=False, **kw):
     if capture_output:
+        if kw.get("stdout") is not None or kw.get("stderr") is not None:
+            raise ValueError("stdout and stderr arguments may not be used with capture_output.")
         kw["stdout"] = kw["stderr"] = subprocess.PIPE
     if input is not None:
+        if kw.get("stdin") is not None:
+            raise ValueError("stdin and input arguments may not both be used.")
         kw["stdin"] = subprocess.PIPE
     if os.name == "nt":
         kw["creationflags"] = kw.get("creationflags", 0) | 0x4  # CREATE_SUSPENDED: no child can start before the job holds it

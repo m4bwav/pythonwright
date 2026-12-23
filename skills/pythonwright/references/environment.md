@@ -23,7 +23,7 @@ stdout is **cp1252 in Git Bash** and utf-8 in PowerShell; `PYTHONUTF8` is not se
 
 - **No Git Bash paths inside Python code.** `/tmp/x` and `/c/Users/...` are translated for command arguments, not inside the code. Use `C:/Users/...` forward-slash drive paths, or `tempfile.gettempdir()`. (`C:/tmp` and `D:/tmp` exist, so `/tmp` sometimes seems to work, but only while Python alone touches the file.) (row 8)
 - Use forward slashes in Windows paths in code and raw strings for regex; build a literal backslash with `chr(92)` when the code passes through a shell.
-- **Not in the path of a program you start.** `venv/Scripts/python.exe` with `shell=True` or `os.system` gives "'venv' is not recognized", because cmd.exe reads the `/` as an option; from a list it fails with WinError 2 in Claude Code's shells. `str(Path("venv/Scripts/python.exe"))` works in both, and so does the full path. (measured 2026-12-23)
+- **Not in the path of a program you start.** `venv/Scripts/python.exe` with `shell=True` or `os.system` gives "'venv' is not recognized", because cmd.exe reads the `/` as an option; from a list it fails with WinError 2 in Claude Code's shells. `str(Path("venv/Scripts/python.exe"))` works in both, and so does the full path. A program in the current folder itself needs the full path, `Path("run.cmd").resolve()`: `Path` drops a leading `./`, and those shells do not look there. (measured 2026-12-23)
 - `os.environ` holds its names in capitals on Windows. To start a program without a variable use `env.pop(name.upper(), None)`: a filter that compares with the name as written leaves the variable in, without an error. (2026-12-23)
 - Scripts and inputs by absolute path; the shell's cwd resets between tool calls. (row 6)
 
