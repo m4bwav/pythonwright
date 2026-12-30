@@ -31,14 +31,16 @@ REMOTE = re.compile(r'\b(?:wsl(?:\.exe)?|ssh|docker|podman)\s')  # python there 
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n(.*?)(?:\n\2[ \t]*(?=\n|$)|\Z)", re.S)
 # `python - < /dev/null`, a bare `python`, `python -i x.py`: an agent's shell has the null device for input, and that counts
 # as a terminal on Windows, so the prompt starts instead of reading an empty program. Repaired in 3.14.11 and 3.15.0.
-NO_PROGRAM = re.compile(CMD_POS + r'''(?:(?:nohup|env|timeout(?:\s+[\w.=-]+){1,5}?)\s+)*"?(?:[\w:./\\-]*[/\\])?(?:python3?|py)(?:\.exe)?"?(?=[\s;&|)<>]|$)(?P<args>(?:[ \t]+(?!<)[^\s;&|()<>]+|[ \t]*\d?>>?[ \t]*(?:&\d|[^\s;&|()<>]+)|[ \t]*<<H)*)(?P<null>[ \t]*0?<[ \t]*(?:/dev/null|nul)\b)?(?P<rest>[^\n;&|()]*)''', re.I)
+NO_PROGRAM = re.compile(CMD_POS + r'''(?:(?:then|do|else|nohup|env(?:\s+(?:-u\s+\w+|\w+=\S*))*|timeout(?:\s+(?!timeout\b)[\w.=-]+){1,5}?)\s+)*"?(?:[\w:./\\-]*[/\\])?(?:python(?:3(?:\.\d+)?)?|py)(?:\.exe)?"?(?=[\s;&|)<>]|$)(?P<args>(?:[ \t]+(?!<)[^\s;&|()<>]+|[ \t]*\d?>>?[ \t]*(?:&\d|[^\s;&|()<>]+)|[ \t]*<<H)*)(?P<null>[ \t]*0?<[ \t]*(?:/dev/null|nul)\b)?(?P<rest>[^\n;&|()]*)''', re.I)
 TAKES_WORD = {"-X", "-W", "-Q", "--check-hash-based-pycs"}
 MSYS_IN_CODE = re.compile(r'''["'](/tmp(?:/|["'])|/[a-z]/\w)''', re.I)
+HERESTRING = re.compile(r"@(['\"])[ \t]*\r?\n.*?\n\1@", re.S)  # PowerShell; an apostrophe inside ends no string
 QUOTED = re.compile(r'"(?:\\.|[^"\\])*"|\'[^\']*\'', re.S)
 
 
 def mask_quotes(text):
     """Blank out quoted strings so `git commit -m "fix; python3 ..."` is not read as a call."""
+    text = HERESTRING.sub(lambda m: m.group(1) + " " * (len(m.group(0)) - 2) + m.group(1), text)
     return QUOTED.sub(lambda m: m.group(0)[0] + " " * (len(m.group(0)) - 2) + m.group(0)[-1], text)
 
 
@@ -71,6 +73,13 @@ def split_heredocs(cmd):
     return "\n".join(shell), docs
 
 
+def listed(before):
+    """is the word that follows an entry of an array or a label of `case`, and no command?"""
+    case, bracket = before.rfind("case "), max(before.rfind("=("), before.rfind("@("))
+    return (bracket >= 0 and "(" not in before[bracket + 2:] and ")" not in before[bracket:]) or (
+        case >= 0 and " in" in before[case:] and "esac" not in before[case:])
+
+
 def no_program(cmd):
     """is a Python started here with no program and nothing to read? (then it shows the prompt)"""
     text = mask_quotes(HEREDOC.sub(lambda m: "<<H" + m.group(3), cmd).replace("\\\n", " "))
@@ -79,6 +88,8 @@ def no_program(cmd):
             continue
         if not m.group("null") and ("<<H" in m.group("args") or "|" in text[:m.start() + 1].replace("||", "") or "<" in text[m.end():]):
             continue  # a heredoc, a pipe or `done < list` gives it something to read
+        if not m.group("args").strip() and not m.group("null") and listed(text[:m.start() + 1]):
+            continue
         words = re.sub(r"<<H|\d?>>?[ \t]*(?:&\d|\S+)", " ", m.group("args")).split()
         program, i, prompt = False, 0, False
         while i < len(words) and not program:

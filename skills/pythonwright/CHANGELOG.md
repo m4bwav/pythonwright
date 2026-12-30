@@ -7,7 +7,7 @@ Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (ID
 ### C-20261229-1 · 2026-12-29 · Refuse a Python that has nothing to run (0.4.0)
 - because: `python - < /dev/null` never ends on Windows. It had held three sessions for 2 to 10 minutes each and wrote 27 MB of traceback in 8 seconds. Python repaired it in 3.14.11 and 3.15.0; older versions stay in use, and even there such a call does nothing.
 - files: hooks/pyguard.py (no_program), references/environment.md (No program and nothing to read), SKILL.md (Hooks), tests/test_pyguard.py
-- The hook refuses `python -`, a bare `python` and `python -i x.py` when no heredoc, pipe or file feeds them. In 91,043 shell calls of 2026-12 it stops seven: those three, three that were trying the fault out, and one bare `python` typed by mistake.
+- The hook refuses `python -`, a bare `python` and `python -i x.py` when no heredoc, pipe or file feeds them. In 91,043 shell calls of 2026-12 it stops seven: those three, three that were trying the fault out, and one bare `python` typed by mistake. It leaves a `python` alone that is an entry of an array, a label of `case` or a line of a PowerShell here-string.
 
 ### C-20261223-2 · 2026-12-23 · A check for programs that read the caller's standard input (0.3.0)
 - because: eleven repositories that call ffmpeg had the fault: in a shell loop the list was lost, and a `q` on the input cut a file short with exit code 0.
