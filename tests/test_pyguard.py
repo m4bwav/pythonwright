@@ -44,9 +44,9 @@ class Pre(unittest.TestCase):
                     "which python", "echo 'python - < /dev/null'", "python x.py > /dev/null", "python -Bc 'x' </dev/null", "cat <<'E' > n.md\npython - < /dev/null\nE\n"):
             self.assertIsNone(g.pre_verdict(cmd, win=True, stub=False), cmd)
 
-    @unittest.skipUnless(os.name == "nt" and sys.version_info >= (3, 13), "the null device is a terminal on Windows only")
+    @unittest.skipUnless(os.name == "nt" and (3, 13) <= sys.version_info < (3, 14, 11), "only these versions, only on Windows")
     def test_the_prompt_on_the_null_device_never_ends(self):
-        with tempfile.TemporaryFile() as out:                                          # when this fails, Python is repaired and the guard can go
+        with tempfile.TemporaryFile() as out:                                          # repaired in 3.14.11: the guard can go when no such Python is left
             p = subprocess.Popen([sys.executable, "-"], stdin=subprocess.DEVNULL, stdout=out, stderr=out)
             try:
                 with self.assertRaises(subprocess.TimeoutExpired):

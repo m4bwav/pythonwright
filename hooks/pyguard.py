@@ -30,7 +30,7 @@ FALLBACK = re.compile(r'\|\|\s*"?(?:python|py)(?:\.exe)?"?\s|\b(?:python|py)(?:\
 REMOTE = re.compile(r'\b(?:wsl(?:\.exe)?|ssh|docker|podman)\s')  # python there is not this machine's
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n(.*?)(?:\n\2[ \t]*(?=\n|$)|\Z)", re.S)
 # `python - < /dev/null`, a bare `python`, `python -i x.py`: an agent's shell has the null device for input, and that counts
-# as a terminal on Windows, so the prompt starts instead of reading an empty program.
+# as a terminal on Windows, so the prompt starts instead of reading an empty program. Repaired in 3.14.11 and 3.15.0.
 NO_PROGRAM = re.compile(CMD_POS + r'''(?:(?:nohup|env|timeout(?:\s+[\w.=-]+){1,5}?)\s+)*"?(?:[\w:./\\-]*[/\\])?(?:python3?|py)(?:\.exe)?"?(?=[\s;&|)<>]|$)(?P<args>(?:[ \t]+(?!<)[^\s;&|()<>]+|[ \t]*\d?>>?[ \t]*(?:&\d|[^\s;&|()<>]+)|[ \t]*<<H)*)(?P<null>[ \t]*0?<[ \t]*(?:/dev/null|nul)\b)?(?P<rest>[^\n;&|()]*)''', re.I)
 TAKES_WORD = {"-X", "-W", "-Q", "--check-hash-based-pycs"}
 MSYS_IN_CODE = re.compile(r'''["'](/tmp(?:/|["'])|/[a-z]/\w)''', re.I)
@@ -101,7 +101,7 @@ def pre_verdict(cmd, win=WIN, stub=None):
     bare = mask_quotes(shell)
     if win and no_program(cmd):
         return ("deny", "This Python has no program to run and nothing to read, and it would never end: the input of an agent's shell "
-                "is the null device, which counts as a terminal on Windows, so Python 3.13 and later start the prompt, which fails "
+                "is the null device, which counts as a terminal on Windows, so Python 3.13 to 3.14.10 start the prompt, which fails "
                 "and starts again (about 4 MB of traceback a second). Run a file, `-c`, or `python - <<'EOF'`.")
     if not PY_CALL.search(bare) or REMOTE.search(bare):
         return None
