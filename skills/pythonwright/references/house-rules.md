@@ -41,8 +41,8 @@ From 20 of the owner's existing plugin scripts ([survey](../../../ai-docs/notes/
 - That handler is fine where nothing is written back, or where the file is a cache the script can rebuild.
 - Seen on 2026-12-22 in 11 places in six of the owner's public repos, each read by hand. The worst: a stray comma in Claude Code's `settings.json`, and tokenwright's `tidy.py unpark` left `{}`.
 - Read with `encoding="utf-8-sig"`: Excel ("CSV UTF-8") and Windows PowerShell put a byte order mark in front, and with plain `utf-8` JSON fails and the first CSV column is called `\ufeffid`.
-- Build the whole text first, write it to a file beside the old one, then `os.replace`. `csv.DictWriter` on the open file raises at a column it does not know, and by then `open(path, "w")` has emptied the file.
-- Before you append a line, look at the last byte: without a line end there, two records become one. In a CSV file, take the column order from the file's own first line.
+- Build the whole text first, write it to a file beside the old one, with the process id in its name (two runs at once must not share it), then `os.replace`. While Excel holds the old file open that raises a `PermissionError` naming the temporary file: delete it and name the real one. `csv.DictWriter` on the open file raises at a column it does not know, and by then `open(path, "w")` has emptied the file.
+- Before you append a line, look at the last byte: without a line end there, two records become one. In a CSV file, take the column order from the file's own first line. Change the rows you read; rows built anew from the columns you know drop those the user added.
 - Check it: testwright's `tw.py badfile FILE --cmd "..."` runs the command on 11 to 13 damaged copies and names those it crashes on, spoils or empties. On 2026-12-29 it found such losses in three of the owner's public plugins, each with exit code 0.
 
 ## Tests
