@@ -30,6 +30,8 @@ claude plugin marketplace add m4bwav/pythonwright
 claude plugin install pythonwright@pythonwright
 ```
 
+Google Antigravity: `agy plugin install https://github.com/m4bwav/pythonwright`. It converts the hooks too, but they are written for Claude Code and untested there.
+
 Or copy `skills/pythonwright/` into your agent's skills folder. The skill is plain markdown, so Copilot, Codex, Cursor and Gemini CLI can read it too; the hooks need a host that runs plugin hooks.
 
 ## Tests
