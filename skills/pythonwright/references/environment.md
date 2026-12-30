@@ -19,6 +19,10 @@ When probing for a module, run the probe from a clean folder: a stray `torch/` f
 
 stdout is **cp1252 in Git Bash** and utf-8 in PowerShell; `PYTHONUTF8` is not set. Printing non-ASCII from Git Bash raises `UnicodeEncodeError`. Run with `PYTHONUTF8=1 py -3.14 x.py` or `-X utf8`, and in scripts you write call `sys.stdout.reconfigure(encoding="utf-8")`. Open files with `encoding="utf-8"` always. (row 5)
 
+## No program and nothing to read
+
+`python -`, a bare `python` and `python -i x.py` never end in an agent's shell on Windows. The input there is the null device, also without `< /dev/null`, and Windows counts it as a terminal: `sys.stdin.isatty()` is True. So Python shows its prompt instead of reading an empty program. The new prompt of 3.13 and later fails on it and starts again, about 4 MB of traceback a second, which fills a drive when the output goes to a file. 3.12 and older end at once, and so does `PYTHON_BASIC_REPL=1`. The hook refuses such a call. For the same reason a script must not take `isatty()` as proof that somebody is there to answer. (measured 2026-12-29 on 3.9, 3.12, 3.13.15 and 3.14.6)
+
 ## Paths
 
 - **No Git Bash paths inside Python code.** `/tmp/x` and `/c/Users/...` are translated for command arguments, not inside the code. Use `C:/Users/...` forward-slash drive paths, or `tempfile.gettempdir()`. (`C:/tmp` and `D:/tmp` exist, so `/tmp` sometimes seems to work, but only while Python alone touches the file.) (row 8)

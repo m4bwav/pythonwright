@@ -29,6 +29,10 @@ DASH_C = re.compile(r'\b(?:python3?|py)(?:\.exe)?(?:\s+-3(?:\.\d+)?)?(?:\s+-[A-Z
 FALLBACK = re.compile(r'\|\|\s*"?(?:python|py)(?:\.exe)?"?\s|\b(?:python|py)(?:\.exe)?\s[^\n]*\|\|\s*python3', re.I)
 REMOTE = re.compile(r'\b(?:wsl(?:\.exe)?|ssh|docker|podman)\s')  # python there is not this machine's
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n(.*?)(?:\n\2[ \t]*(?=\n|$)|\Z)", re.S)
+# `python - < /dev/null`, a bare `python`, `python -i x.py`: an agent's shell has the null device for input, and that counts
+# as a terminal on Windows, so the prompt starts instead of reading an empty program.
+NO_PROGRAM = re.compile(CMD_POS + r'''(?:(?:nohup|env|timeout(?:\s+[\w.=-]+){1,5}?)\s+)*"?(?:[\w:./\\-]*[/\\])?(?:python3?|py)(?:\.exe)?"?(?=[\s;&|)<>]|$)(?P<args>(?:[ \t]+(?!<)[^\s;&|()<>]+|[ \t]*\d?>>?[ \t]*(?:&\d|[^\s;&|()<>]+)|[ \t]*<<H)*)(?P<null>[ \t]*0?<[ \t]*(?:/dev/null|nul)\b)?(?P<rest>[^\n;&|()]*)''', re.I)
+TAKES_WORD = {"-X", "-W", "-Q", "--check-hash-based-pycs"}
 MSYS_IN_CODE = re.compile(r'''["'](/tmp(?:/|["'])|/[a-z]/\w)''', re.I)
 QUOTED = re.compile(r'"(?:\\.|[^"\\])*"|\'[^\']*\'', re.S)
 
@@ -67,9 +71,38 @@ def split_heredocs(cmd):
     return "\n".join(shell), docs
 
 
+def no_program(cmd):
+    """is a Python started here with no program and nothing to read? (then it shows the prompt)"""
+    text = mask_quotes(HEREDOC.sub(lambda m: "<<H" + m.group(3), cmd).replace("\\\n", " "))
+    for m in NO_PROGRAM.finditer(text):
+        if "<" in m.group("rest") or "PYTHON_BASIC_REPL=" in m.group(0):  # the last redirection wins
+            continue
+        if not m.group("null") and ("<<H" in m.group("args") or "|" in text[:m.start() + 1].replace("||", "") or "<" in text[m.end():]):
+            continue  # a heredoc, a pipe or `done < list` gives it something to read
+        words = re.sub(r"<<H|\d?>>?[ \t]*(?:&\d|\S+)", " ", m.group("args")).split()
+        program, i, prompt = False, 0, False
+        while i < len(words) and not program:
+            w = words[i]
+            if w in TAKES_WORD:
+                i += 1
+            elif w == "-" or not w.startswith("-") or re.match(r"--\w|-[A-Za-z]*[cmVh?0]", w):
+                program = w != "-"
+                break
+            elif re.match(r"-[A-Za-z]*i", w):
+                prompt = True
+            i += 1
+        if prompt or not program:
+            return True
+    return False
+
+
 def pre_verdict(cmd, win=WIN, stub=None):
     shell, docs = split_heredocs(cmd)
     bare = mask_quotes(shell)
+    if win and no_program(cmd):
+        return ("deny", "This Python has no program to run and nothing to read, and it would never end: the input of an agent's shell "
+                "is the null device, which counts as a terminal on Windows, so Python 3.13 and later start the prompt, which fails "
+                "and starts again (about 4 MB of traceback a second). Run a file, `-c`, or `python - <<'EOF'`.")
     if not PY_CALL.search(bare) or REMOTE.search(bare):
         return None
     if win and PY3.search(bare) and not FALLBACK.search(bare) and (store_stub() if stub is None else stub):
