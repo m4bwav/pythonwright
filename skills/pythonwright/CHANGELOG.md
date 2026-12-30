@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261229-2 · 2026-12-29 · State files: byte order mark, append, write in one step (0.4.1)
+- because: a run on damaged copies of their files found data loss in steerwright, finwright and trustwright, which the rule of 0.1.1 did not cover: a list emptied by a column the user had added, two records joined into one, all entries gone after a byte order mark
+- files: references/house-rules.md (State files a script reads, changes and writes back)
+- Four lines more, the last one names the check, testwright's `tw.py badfile`.
+
 ### C-20261229-1 · 2026-12-29 · Refuse a Python that has nothing to run (0.4.0)
 - because: `python - < /dev/null` never ends on Windows. It had held three sessions for 2 to 10 minutes each and wrote 27 MB of traceback in 8 seconds. Python repaired it in 3.14.11 and 3.15.0; older versions stay in use, and even there such a call does nothing.
 - files: hooks/pyguard.py (no_program), references/environment.md (No program and nothing to read), SKILL.md (Hooks), tests/test_pyguard.py
