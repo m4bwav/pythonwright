@@ -4,7 +4,7 @@ Plugin-scoped hooks in [hooks/hooks.json](../../hooks/hooks.json), logic in [hoo
 
 | Hook | Event | What it does | Tier 0 row |
 |---|---|---|---|
-| `pre` | PreToolUse Bash, PowerShell | Refuses `python3` when it resolves to the Windows Store stub, unless a `python` fallback is chained with `\|\|` | 13 |
+| `pre` | PreToolUse Bash, PowerShell | Refuses `python3` when it resolves to the Windows Store stub, unless a `python` fallback is chained with `\|\|`. Since 0.4.0 also a Python with no program and nothing to read | 13 |
 | `pre` | same | Warns (does not refuse) about Git Bash paths (`/tmp/`, `/c/...`) inside `python -c` code or a heredoc fed to python | 8 |
 | `post` | PostToolUse Bash, PowerShell | After cp1252 `UnicodeEncodeError`: says to set `PYTHONUTF8=1` or use `-X utf8` | 5 |
 | `post` | same | After `No module named X`: probes `.venv`, `py -0p` interpreters and `python` for X and names the ones that have it | 7 |
