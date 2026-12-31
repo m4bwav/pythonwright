@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261231-1 · 2026-12-31 · Warn when an encoding variable is set for `python -I` (0.4.2)
+- because: L-002 happened a second time; isolated mode ignores PYTHONUTF8 and PYTHONIOENCODING, and the hint after the failure named the variable first
+- files: hooks/pyguard.py (isolated_without_utf8, post_hint), tests/test_pyguard.py, LEARNINGS.md (L-002)
+- The warning names `python -I -X utf8`; the hint after a failure says which of its fixes works with `-I`.
+
 ### C-20261229-2 · 2026-12-29 · State files: byte order mark, append, write in one step (0.4.1)
 - because: a run on damaged copies of their files found data loss in steerwright, finwright and trustwright, which the rule of 0.1.1 did not cover: a list emptied by a column the user had added, two records joined into one, all entries gone after a byte order mark
 - files: references/house-rules.md (State files a script reads, changes and writes back)

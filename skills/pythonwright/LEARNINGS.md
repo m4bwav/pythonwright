@@ -9,7 +9,7 @@ Write an entry the moment a real signal happens: a user correction, the same err
 ### L-002 · 2026-12-14 · `isolated-mode-ignores-pythonioencoding`: `python -I` drops PYTHONIOENCODING, so cp1252 errors come back
 - Trigger: `PYTHONIOENCODING=utf-8 python -I script.py` still raised a `UnicodeEncodeError` ('charmap' codec, a zero-width space) on a Windows console.
 - Hypothesis: `-I` (isolated mode, used for scripts that read downloaded files) ignores every PYTHON* environment variable.
-- Rule: in any script run with `-I`, put `sys.stdout.reconfigure(encoding='utf-8')` at the top instead of relying on the environment variable.
-- Evidence: a scan of two downloaded agendas, 2026-12-14
+- Rule: run it as `python -I -X utf8`, or put `sys.stdout.reconfigure(encoding='utf-8')` at the top of the script; the environment variable never arrives. `pyguard.py pre` warns since 0.4.2.
+- Evidence: a scan of two downloaded agendas, 2026-12-14; again 2026-12-31 with an inline `-I -c` over downloaded JSON (this entry had not been read), where `-X utf8` fixed it
 - Scope: skill
-- Status: active · helpful 0 · harmful 0 · last_confirmed 2026-12-14
+- Status: active · helpful 0 · harmful 0 · last_confirmed 2026-12-31
