@@ -2,7 +2,8 @@
 """pythonwright runtime guards for agent hooks. Stdlib only, quiet when nothing is wrong.
 
   pyguard.py pre    PreToolUse Bash|PowerShell: refuse `python3` where it is the Windows Store stub;
-                    warn about Git Bash paths inside Python code on Windows.
+                    warn about Git Bash paths inside Python code on Windows, and about an encoding
+                    variable set for `python -I`, which ignores it.
                     A `bash -n` check for the 305 'unexpected EOF' failures was tried and dropped:
                     the commands parse cleanly offline, the error comes from how the harness runs them.
   pyguard.py post   PostToolUse Bash|PowerShell: after a failure, add the fix for cp1252
@@ -32,6 +33,7 @@ HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n(.*?)(?:\n\2[ \t]*(?=\n|$
 # `python - < /dev/null`, a bare `python`, `python -i x.py`: an agent's shell has the null device for input, and that counts
 # as a terminal on Windows, so the prompt starts instead of reading an empty program. Repaired in 3.14.11 and 3.15.0.
 NO_PROGRAM = re.compile(CMD_POS + r'''(?:(?:then|do|else|nohup|env(?:\s+(?:-u\s+\w+|\w+=\S*))*|timeout(?:\s+(?!timeout\b)[\w.=-]+){1,5}?)\s+)*"?(?:[\w:./\\-]*[/\\])?(?:python(?:3(?:\.\d+)?)?|py)(?:\.exe)?"?(?=[\s;&|)<>]|$)(?P<args>(?:[ \t]+(?!<)[^\s;&|()<>]+|[ \t]*\d?>>?[ \t]*(?:&\d|[^\s;&|()<>]+)|[ \t]*<<H)*)(?P<null>[ \t]*0?<[ \t]*(?:/dev/null|nul)\b)?(?P<rest>[^\n;&|()]*)''', re.I)
+ENCODING_VAR = re.compile(r"\bPYTHON(?:UTF8|IOENCODING)\s*=")
 TAKES_WORD = {"-X", "-W", "-Q", "--check-hash-based-pycs"}
 MSYS_IN_CODE = re.compile(r'''["'](/tmp(?:/|["'])|/[a-z]/\w)''', re.I)
 HERESTRING = re.compile(r"@(['\"])[ \t]*\r?\n.*?\n\1@", re.S)  # PowerShell; an apostrophe inside ends no string
@@ -107,6 +109,21 @@ def no_program(cmd):
     return False
 
 
+def isolated_without_utf8(bare):
+    """is an encoding variable set for a Python that runs with -I, which ignores every PYTHON* variable? (L-002)"""
+    if not ENCODING_VAR.search(bare):
+        return False
+    for m in PY_CALL.finditer(bare):
+        options = []
+        for w in re.split(r"[;&|\n]", bare[m.end():m.end() + 300], maxsplit=1)[0].split():
+            if not w.startswith("-") and (not options or options[-1] not in TAKES_WORD):
+                break
+            options.append(w)
+        if any(re.fullmatch(r"-[A-Za-z]*I[A-Za-z]*", w) for w in options) and "utf8" not in " ".join(options):
+            return True
+    return False
+
+
 def pre_verdict(cmd, win=WIN, stub=None):
     shell, docs = split_heredocs(cmd)
     bare = mask_quotes(shell)
@@ -125,12 +142,15 @@ def pre_verdict(cmd, win=WIN, stub=None):
         return ("warn", "Git Bash paths inside Python code: Windows Python reads '/tmp/x' as <current drive>:/tmp/x, "
                 "not Git Bash's /tmp (your Temp folder), and '/c/...' not at all. If a shell tool wrote or will read "
                 "the file, use a drive path (C:/..., D:/...) or tempfile.gettempdir().")
+    if win and isolated_without_utf8(bare):
+        return ("warn", "`python -I` ignores PYTHONUTF8 and PYTHONIOENCODING, so its output is still cp1252 here. "
+                "Use `python -I -X utf8`.")
     return None
 
 
 def post_hint(out):
     if re.search(r"^\s*UnicodeEncodeError: 'charmap' codec", out, re.M):  # the error's own line, not a text about it
-        return ("cp1252 console: rerun with `PYTHONUTF8=1` (bash) / `$env:PYTHONUTF8=1` (PowerShell) or `python -X utf8`; "
+        return ("cp1252 console: rerun with `PYTHONUTF8=1` (bash) / `$env:PYTHONUTF8=1` (PowerShell) or `python -X utf8` (the only one that works with `-I`); "
                 "in scripts you own, call sys.stdout.reconfigure(encoding='utf-8').")
     m = re.search(r"No module named '([\w.]+)'", out)
     if m:

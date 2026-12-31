@@ -31,6 +31,15 @@ class Pre(unittest.TestCase):
         self.assertEqual("warn", g.pre_verdict("python - <<'EOF'\nopen(\"/c/Users/a\")\nEOF", win=True, stub=False)[0])
         self.assertIsNone(g.pre_verdict("python x.py /tmp/out", win=True, stub=False))
 
+    def test_an_encoding_variable_does_not_reach_isolated_python(self):
+        for cmd in ('cd x && PYTHONIOENCODING=utf-8 python -I -c "print(1)"', "export PYTHONUTF8=1; python -I x.py",
+                    "PYTHONUTF8=1 py -3 -I x.py", "$env:PYTHONUTF8=1; python -W ignore -I x.py", "PYTHONUTF8=1 python -BI x.py"):
+            self.assertIn("-X utf8", (g.pre_verdict(cmd, win=True, stub=False) or ["", ""])[1], cmd)
+            self.assertIsNone(g.pre_verdict(cmd, win=False, stub=False), cmd)
+        for cmd in ("PYTHONUTF8=1 python x.py", "PYTHONUTF8=1 python -I -X utf8 x.py", "python -I x.py", "PYTHONUTF8=1 python x.py -I",
+                    "PYTHONUTF8=1 python x.py; grep -I a b", "echo 'PYTHONUTF8=1 python -I x.py'"):
+            self.assertIsNone(g.pre_verdict(cmd, win=True, stub=False), cmd)
+
     def test_no_program_and_nothing_to_read(self):
         for cmd in ("python", "python -", "python - < /dev/null", "python </dev/null", "python -u - < /dev/null > out.txt 2>&1", "python - > out.txt 2>&1 < /dev/null",
                     "cd x && python - < /dev/null &", "FOO=1 py -3 - < /dev/null", "python -X utf8 - < /dev/null", "python -i x.py < /dev/null", "python - < NUL",
