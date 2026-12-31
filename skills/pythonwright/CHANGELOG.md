@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261231-2 · 2026-12-31 · stuck.py: where a program hangs (0.5.0)
+- because: R-20261231-1; the plugin said how to end a program that runs too long and nothing about finding out where it stood
+- files: scripts/stuck.py (new), SKILL.md (Habits, 6), references/house-rules.md (A program that hangs), tests/test_stuck.py, README.md
+- `stuck.py SECONDS COMMAND...` puts 20 looks at all thread stacks into every Python of the command, through a `sitecustomize` of its own, and tells at the limit what they saw. Output is not buffered, so what the program printed is not lost. In time it is silent and passes the exit code on.
+
 ### C-20261231-1 · 2026-12-31 · Warn when an encoding variable is set for `python -I` (0.4.2)
 - because: L-002 happened a second time; isolated mode ignores PYTHONUTF8 and PYTHONIOENCODING, and the hint after the failure named the variable first
 - files: hooks/pyguard.py (isolated_without_utf8, post_hint), tests/test_pyguard.py, LEARNINGS.md (L-002)
