@@ -68,8 +68,17 @@ except ImportError:
     sys.modules["sitecustomize"] = _me
 '''
 FRAME = re.compile(r'  File "(.*)", line (\d+|\?\?\?) in (.*)')
+ESCAPE = re.compile(r"\\(?:x([0-9a-f]{2})|u([0-9a-f]{4})|U(000[0-9a-f]{5}))")
 HOOK_FILE = re.compile(r"[\\/]stuck[^\\/]*[\\/]hook[\\/]sitecustomize\.py\"")
 NOT_YOURS = re.compile(r"[\\/](?:site|dist)-packages[\\/]|^<(?:frozen|string>)")
+
+
+def plain(name):
+    """faulthandler writes é as \\xe9 and leaves the backslashes of a Windows path alone, so the file system has to say which one it is."""
+    if ESCAPE.search(name) and not os.path.exists(name):
+        real = ESCAPE.sub(lambda m: chr(int(m[1] or m[2] or m[3], 16)), name)
+        return real if os.path.exists(real) else name
+    return name
 
 
 def looks(text):
@@ -84,6 +93,7 @@ def looks(text):
                 now = threads.setdefault((m[1], m[2] or ""), [])
             elif now is not None and FRAME.match(line) and not HOOK_FILE.search(line):
                 f = FRAME.match(line).groups()
+                f = (plain(f[0]), *f[1:])
                 if f[1] != "???" or f[0].endswith(".py"):  # a forked child can end in a frame without a file
                     now.append(f)
         out.append(threads)

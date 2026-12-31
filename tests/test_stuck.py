@@ -98,6 +98,11 @@ if __name__ == "__main__":
         self.assertEqual((r.returncode, r.stderr), (0, ""))
         self.assertLess(took, 10)
 
+    def test_a_name_that_is_not_ascii(self):
+        r, _ = self.run_it(3, sys.executable, self.file("caf\u00e9/d\u00e9.py", DEADLOCK), encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        self.assertIn("caf\u00e9", r.stderr)
+        self.assertIn("on d\u00e9.py:6 in the last", r.stderr)
+
     def test_in_time_it_is_not_there(self):
         r, _ = self.run_it(30, sys.executable, "-c", "import sys; print(input()); print([p for p in sys.path if 'stuck' in p]); sys.exit(3)", input="a b\n")
         self.assertEqual((r.returncode, r.stdout.split("\n")[:2], r.stderr), (3, ["a b", "[]"], ""))
