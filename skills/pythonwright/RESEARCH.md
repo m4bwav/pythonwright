@@ -60,6 +60,15 @@ Best sources (primary first): <official docs / changelog / official forums of th
 
 Newest first. One entry per material finding. `Track` is subject, tooling, practice, or testing. Full per-library findings with sources and dates: [ai-docs/notes/research/](../../ai-docs/notes/research/).
 
+### R-20261231-1 · 2026-12-31 · Where did it stand when time ran out
+- Summary: from Dmitry Vostokov, Python Debugging for AI, Machine Learning, and Cloud Computing, 2024 (ch. 3, 12): name the class of the failure first, and take the stacks of all threads of a hanging process before ending it. The book does it with a memory dump and a native debugger; `faulthandler` of the standard library gives the Python lines without either. Need: of 99,730 shell calls in the owner's transcripts 26 ran out of time, 16 of them with Python in the command, and none said where. A crash without a traceback: one real case, so no rule for it.
+- Tried on a deadlock of two threads (both lines named), a pool with one worker in a socket, a pattern of our own hook that took 4 s on a long input (the line named), and held out, loguru before the fix in its pull request 720 with the test of that fix: the log call inside a `__del__` inside a sink, and the lock it waits for, on one page. Python 3.9 to 3.14 on Windows.
+- Checked by a second session: `faulthandler.dump_traceback_later(repeat=True)` reads the stacks of running threads. Under 20 looks in 4 s a program of nothing but Python calls ended with a segmentation fault in 7 of 12 runs on 3.14, 12 of 12 on 3.12 (Windows) and 5 of 12 on 3.14 in Linux; with the looks taken by a thread that holds the interpreter lock, in none of 60 on 3.9 to 3.14. Also mended there: the looks went into a data file of a program that had closed all it inherited, children that had ended long ago were told as if they hung, and a line about an unclosed file under `-W error`. Held out: anyio before its pull request 1207, where the worker's `write` to a full pipe is named in the child process.
+- Track: subject
+- Sources: the book, https://doi.org/10.1007/978-1-4842-9745-2; https://docs.python.org/3/library/faulthandler.html; https://github.com/Delgan/loguru/pull/720
+- Magnitude: moderate
+- Applied: C-20261231-2
+
 ### R-20261223-1 · 2026-12-23 · What a time limit in subprocess.run ends, and which program paths start
 - Summary: limit 2 s, program of 12 s, Python 3.14.6 on Windows 11. `subprocess.run` was back after 12.1 to 12.5 s with captured output through a shell, npm, a program's child or an orphan of it; without a pipe after 2.0 s with the program still running. Ended in time: a program started from a list, through `py` or from a venv. On Linux (3.14.4) the call is back in time and the program goes on in the same cases.
 - Three ways to end the tree: `taskkill /T` right after the limit misses a program whose parent has ended (12.2 s) and does nothing when the script itself is killed. A job object that ends its processes when it is closed got all twelve cases, in 2.0 to 2.1 s. `killpg` on a session of its own does the same on Linux, except when the script is killed or a program opens one more session.
