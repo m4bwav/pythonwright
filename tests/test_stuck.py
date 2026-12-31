@@ -1,3 +1,5 @@
+import io
+import json
 import os
 import pathlib
 import subprocess
@@ -66,6 +68,8 @@ class Stuck(unittest.TestCase):
         self.assertEqual(r.stderr.count("\npid "), 2)
         self.assertLess(r.stderr.index("p.py:2 in <module>"), r.stderr.index("helper.py:3 in wait"))
         self.assertIn("c.py:3 in <module>", r.stderr)
+        self.assertIn("on helper.py:3 in the last", r.stderr)  # the wait itself is a line of the library, and it is shown above it
+        self.assertRegex(r.stderr, r"threading\.py:\d+ in wait\n .*helper\.py:3")
 
     def test_a_pool_with_one_worker_that_hangs(self):
         r, _ = self.run_it(4, sys.executable, self.file("pool.py", """import multiprocessing as mp, socket
@@ -84,6 +88,15 @@ if __name__ == "__main__":
         r, _ = self.run_it(3, sys.executable, "-W", "ignore", self.file("k.py", "import os, time\nif os.fork() == 0:\n    time.sleep(30)\nos.wait()\n"))
         self.assertIn("k.py:3 in <module>", r.stderr)
         self.assertIn("k.py:4 in <module>", r.stderr)
+
+    @unittest.skipUnless(hasattr(os, "fork"), "no fork here")
+    def test_a_program_that_forks_goes_on_and_is_looked_at(self):
+        many = "import os, time\nfor i in range(10000):\n    p = os.fork()\n    if p == 0: os._exit(0)\n    os.waitpid(p, 0)\n    time.sleep(.01)\n"
+        r, _ = self.run_it(3, sys.executable, "-W", "ignore", self.file("k.py", many))
+        self.assertIn("k.py:3 in <module>", r.stderr)
+        r, took = self.run_it(30, sys.executable, "-W", "ignore", self.file("k.py", many.replace("10000", "20")))
+        self.assertEqual((r.returncode, r.stderr), (0, ""))
+        self.assertLess(took, 10)
 
     def test_in_time_it_is_not_there(self):
         r, _ = self.run_it(30, sys.executable, "-c", "import sys; print(input()); print([p for p in sys.path if 'stuck' in p]); sys.exit(3)", input="a b\n")
@@ -106,6 +119,16 @@ if __name__ == "__main__":
             self.assertEqual(r.returncode, 2, cmd)
             self.assertIn("SECONDS COMMAND", r.stdout + r.stderr)
         self.assertEqual(self.run_it(5, "no-such-program-here")[0].returncode, 127)
+
+    def test_workers_that_stand_alike_are_told_once(self):
+        look = 'Timeout (0:00:01)!\nThread 0x1 (most recent call first):\n  File "{}", line 3 in f\n'
+        for pid, file, began in ((11, "w.py", 2), (12, "w.py", 3), (13, "main.py", 1)):
+            self.file(f"{pid}.txt", json.dumps([began, f"run {pid}", "/lib"]) + "\n" + look.format(file) * 4)
+        out = io.StringIO()
+        stuck.report(self.dir, out)
+        heads = [x for x in out.getvalue().splitlines() if x.startswith("pid")]
+        self.assertEqual(heads[0], "pid 13: run 13")
+        self.assertEqual(sorted(heads[1][4:10].split(", ")) + [heads[1][10:]], ["11", "12", ": run 11"])
 
     def test_a_last_look_cut_short_is_left_out(self):
         full = 'Timeout (0:00:01)!\nThread 0x1 [w] (most recent call first):\n  File "a.py", line 3 in f\n'

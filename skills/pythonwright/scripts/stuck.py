@@ -33,15 +33,26 @@ HOOK = '''\
 import sys
 def _stuck():
     import faulthandler, json, os, time
+    every, last = float(os.environ["STUCK_EVERY"]), [time.monotonic()]
     def look():
         f = open(os.path.join(os.environ["STUCK_DIR"], "%d.txt" % os.getpid()), "w", encoding="utf-8", errors="replace")
         f.write(json.dumps([time.time(), " ".join(getattr(sys, "orig_argv", [sys.executable]))[:300], os.path.dirname(os.__file__)]) + "\\n")
         f.flush()
-        faulthandler.dump_traceback_later(float(os.environ["STUCK_EVERY"]), repeat=True, file=f)
-        faulthandler._stuck_file = f
+        faulthandler._stuck_file, last[0] = f, time.monotonic()
+        faulthandler.dump_traceback_later(every, repeat=True, file=f)
     look()
+    # The thread that looks does not live on in a forked child, and the child would wait for it without end: so it stops before each fork.
+    # A parent that forks all the time would never be looked at; when a look is due, it is taken here.
+    def after():
+        f = faulthandler._stuck_file
+        if time.monotonic() - last[0] > every:
+            f.write("Timeout (fork)\\n")
+            f.flush()
+            faulthandler.dump_traceback(file=f)
+            last[0] = time.monotonic()
+        faulthandler.dump_traceback_later(every, repeat=True, file=f)
     if hasattr(os, "register_at_fork"):
-        os.register_at_fork(after_in_child=look)
+        os.register_at_fork(before=faulthandler.cancel_dump_traceback_later, after_in_parent=after, after_in_child=look)
 try:
     _stuck()
 except Exception:
@@ -57,6 +68,7 @@ except ImportError:
     sys.modules["sitecustomize"] = _me
 '''
 FRAME = re.compile(r'  File "(.*)", line (\d+|\?\?\?) in (.*)')
+HOOK_FILE = re.compile(r"[\\/]stuck[^\\/]*[\\/]hook[\\/]sitecustomize\.py\"")
 NOT_YOURS = re.compile(r"[\\/](?:site|dist)-packages[\\/]|^<(?:frozen|string>)")
 
 
@@ -70,8 +82,10 @@ def looks(text):
             m = re.match(r"(?:Current t|T)hread 0x([0-9a-f]+)(?: \[(.*?)\])?", line)
             if m:
                 now = threads.setdefault((m[1], m[2] or ""), [])
-            elif now is not None and FRAME.match(line):
-                now.append(FRAME.match(line).groups())
+            elif now is not None and FRAME.match(line) and not HOOK_FILE.search(line):
+                f = FRAME.match(line).groups()
+                if f[1] != "???" or f[0].endswith(".py"):  # a forked child can end in a frame without a file
+                    now.append(f)
         out.append(threads)
     return head, out[:-1] if len(out) > 2 else out  # the end can fall into the last look and cut it short
 
@@ -139,7 +153,7 @@ def main(argv=None):
         path = os.pathsep.join(x for x in (str(d / "hook"), os.environ.get("PYTHONPATH")) if x)
         env = {**os.environ, "PYTHONPATH": path, "PYTHONUNBUFFERED": "1", "STUCK_DIR": str(d), "STUCK_EVERY": str(max(0.05, limit / (LOOKS + 0.5)))}
         try:
-            return run_limited(cmd, limit, env=env).returncode
+            return run_limited(cmd, limit, stdin=None, env=env).returncode
         except subprocess.TimeoutExpired:
             sys.stdout.flush()
             print(f"\nstuck.py: ended after {limit:g} s", file=sys.stderr)
