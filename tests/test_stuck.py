@@ -107,6 +107,57 @@ if __name__ == "__main__":
         r, _ = self.run_it(30, sys.executable, "-c", "import sys; print(input()); print([p for p in sys.path if 'stuck' in p]); sys.exit(3)", input="a b\n")
         self.assertEqual((r.returncode, r.stdout.split("\n")[:2], r.stderr), (3, ["a b", "[]"], ""))
 
+    def test_nothing_goes_into_a_file_of_a_program_that_closed_all_it_inherited(self):
+        self.run_it(3, sys.executable, self.file("daemon.py", """import os, time
+os.closerange(3, 200)
+with open("data.csv", "w") as f:
+    for i in range(1000):
+        print("row", file=f, flush=True)
+        time.sleep(.05)
+"""), cwd=self.dir)
+        self.assertEqual(set((self.dir / "data.csv").read_text().split()), {"row"})
+
+    def test_silent_with_warnings_on(self):
+        r, _ = self.run_it(30, sys.executable, "-X", "dev", "-W", "error", "-c", "print(1)")
+        self.assertEqual((r.returncode, r.stdout.strip(), r.stderr), (0, "1", ""))
+
+    def test_a_busy_program_is_not_ended_by_the_looks(self):
+        busy = self.file("busy.py", """import contextlib, io, json, logging, time
+log = logging.getLogger("x"); log.addHandler(logging.StreamHandler(io.StringIO())); log.propagate = False
+@contextlib.contextmanager
+def deep(n):
+    if n:
+        with deep(n - 1): yield
+    else: yield
+def down(n): return n and down(n - 1)
+end = time.time() + 3
+while time.time() < end:
+    with deep(20): log.warning("a %s", 1)
+    down(300); json.loads(json.dumps({"a": [1] * 50}))
+""")
+        four = self.file("four.py", f"import subprocess, sys\nps = [subprocess.Popen([sys.executable, {busy!r}]) for _ in range(4)]\nprint([p.wait() for p in ps])\n")
+        r, _ = self.run_it(8, sys.executable, four)
+        self.assertEqual((r.stdout.strip(), r.stderr), ("[0, 0, 0, 0]", ""))
+
+    def test_a_native_call_that_keeps_the_interpreter(self):
+        r, _ = self.run_it(7, sys.executable, self.file("n.py", "import re\n\nre.match('(a+)+$', 'a' * 60 + 'b')\n"))
+        self.assertIn("on n.py:3 in the last", r.stderr)
+
+    def test_a_child_that_ended_before_the_limit_is_not_told(self):
+        r, _ = self.run_it(5, sys.executable, self.file("e.py", "import subprocess, sys, time\nsubprocess.run([sys.executable, '-c', 'import time; time.sleep(1.5)'])\ntime.sleep(60)\n"))
+        self.assertEqual(r.stderr.count("\npid "), 1)
+        self.assertIn("e.py:3 in <module>", r.stderr)
+
+    def test_the_program_can_use_the_timer_itself(self):
+        r = subprocess.run([sys.executable, str(SCRIPT), "4", sys.executable, self.file("t.py", "import faulthandler, time\nfaulthandler.dump_traceback_later(1)\n\ntime.sleep(60)\n")], capture_output=True, text=True, timeout=60)
+        self.assertIn("Timeout (0:00:01)!", r.stderr)  # its own
+        self.assertIn("on t.py:4 in the last", r.stderr)
+
+    @unittest.skipUnless(hasattr(os, "fork"), "no fork here")
+    def test_no_warning_about_threads_at_a_fork(self):
+        r, _ = self.run_it(30, sys.executable, "-W", "always", self.file("w.py", "import os\nfor i in range(30):\n    p = os.fork()\n    if p == 0: os._exit(0)\n    os.waitpid(p, 0)\n"))
+        self.assertEqual((r.returncode, r.stderr), (0, ""))
+
     def test_a_sitecustomize_of_the_user_still_runs(self):
         self.file("mine/sitecustomize.py", "print('mine')\n")
         r, _ = self.run_it(30, sys.executable, "-c", "import sitecustomize; print(sitecustomize.__file__)", env={**os.environ, "PYTHONPATH": str(self.dir / "mine")})

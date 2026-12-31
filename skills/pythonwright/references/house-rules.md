@@ -31,7 +31,7 @@ From 20 of the owner's existing plugin scripts ([survey](../../../ai-docs/notes/
 
 - A hang is evidence as long as it lives: look at the stacks first, end it second. [stuck.py](../scripts/stuck.py) does both: `python stuck.py 60 python x.py`. The same line in every look is a hang (a lock, a socket, a read from the keyboard) or one long call; several lines in turn mean that it is slow, and where. It sees the Python children too, a pool's workers for instance.
 - It needs Python programs started without `-I`, `-E` or `-S`. Text in a full memory dump or a stack can hold secrets; stuck.py prints file, line and function only, and the first 300 characters of the command line.
-- A server or a scheduled job of yours that hung once: `faulthandler.dump_traceback_later(seconds, exit=True)` at its start and `cancel_dump_traceback_later()` when the work is done. In pytest: `-o faulthandler_timeout=60 -o faulthandler_exit_on_timeout=true` (the second since pytest 9).
+- A server or a scheduled job of yours that hung once: `faulthandler.dump_traceback_later(seconds, exit=True)` at its start and `cancel_dump_traceback_later()` when the work is done. In pytest: `-o faulthandler_timeout=60 -o faulthandler_exit_on_timeout=true` (the second since pytest 9). Leave out `repeat=True`: it reads the stacks while they change, and looks every 0.2 s ended a busy program with a segmentation fault in about every second run.
 - `python -m pdb -p PID` (3.14) attaches to a running program, but answers only while Python code runs: in a wait for a lock or a socket it said nothing for 10 seconds.
 - Two locks: take them in the same order everywhere, and with `with`. An `acquire` whose `release` stands further down stays held when an exception is caught between them.
 

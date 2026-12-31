@@ -10,49 +10,135 @@ each thread of each Python in the tree: the lines of your code it was in, and in
 line every time: it hangs there (a lock, a socket, input) or one long call is running. Several lines in turn: it is slow, and that is where
 the time goes.
 
-Needs Python 3.9+, nothing to install, no change to the program. Silent about a Python started with -I, -E or -S, and about native code inside
-a call (the line that made the call is shown). A program that sets faulthandler.dump_traceback_later itself, as pytest does with
-faulthandler_timeout, takes the looks over.
+Needs Python 3.9+, nothing to install, no change to the program, which gets one more thread. Silent about a Python started with -I, -E or -S,
+about native code inside a call (the line that made the call is shown), and about what an interpreter does after its atexit functions.
 """
+import ast
 import collections
-import json
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run_limited import run_limited  # noqa: E402
 
 LOOKS = 20  # over the whole limit
-# Runs in every Python of the tree before the program does. The looks come from a C thread, so a lock or a long native call does not stop them.
+# Runs in every Python of the tree before the program does. A thread of its own takes the looks. faulthandler's timer, which reads the stacks of
+# running threads and so ends a busy program with a segmentation fault (in every second run of 4 s with 20 looks), steps in only when that
+# thread has not had its turn for a second or more: then a native call holds the interpreter, and nothing moves.
 HOOK = '''\
 import sys
 def _stuck():
-    import faulthandler, json, os, time
-    every, last = float(os.environ["STUCK_EVERY"]), [time.monotonic()]
+    import _thread, atexit, faulthandler, os, time
+    every, arm, disarm = float(os.environ["STUCK_EVERY"]), faulthandler.dump_traceback_later, faulthandler.cancel_dump_traceback_later
+    class s: f = forks = 0; theirs = False; last = time.monotonic(); stop = gone = tid = None
+    # A bare number, for a file object left open warns under -X dev. And a high one: a program that closes all it inherited, as a daemon does,
+    # would get a low number for its next file, and the looks would go into that.
+    def begin():
+        if s.f >= 240:  # in a forked child: the parent's
+            try:
+                os.close(s.f)
+            except OSError:
+                pass
+        s.f = os.open(os.path.join(os.environ["STUCK_DIR"], "%d.txt" % os.getpid()), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        for n in 1000, 240:
+            try:
+                os.fstat(n)
+            except OSError:
+                try:
+                    low, s.f = s.f, os.dup2(s.f, n, inheritable=False)
+                    os.close(low)
+                    break
+                except OSError:  # above the limit of open files
+                    pass
+        put(repr([time.time(), " ".join(getattr(sys, "orig_argv", [sys.executable]))[:300], os.path.dirname(os.__file__)]) + "\\n")
+        s.forks, s.last = 0, time.monotonic()
+        start()
+    def put(text):
+        os.write(s.f, text.encode("utf-8", "replace"))
     def look():
-        f = open(os.path.join(os.environ["STUCK_DIR"], "%d.txt" % os.getpid()), "w", encoding="utf-8", errors="replace")
-        f.write(json.dumps([time.time(), " ".join(getattr(sys, "orig_argv", [sys.executable]))[:300], os.path.dirname(os.__file__)]) + "\\n")
-        f.flush()
-        faulthandler._stuck_file, last[0] = f, time.monotonic()
-        faulthandler.dump_traceback_later(every, repeat=True, file=f)
-    look()
-    # The thread that looks does not live on in a forked child, and the child would wait for it without end: so it stops before each fork.
-    # A parent that forks all the time would never be looked at; when a look is due, it is taken here.
+        s.last, stacks = time.monotonic(), []
+        for ident, frame in sys._current_frames().items():
+            if ident != s.ident:
+                stacks.append((ident, []))
+                while frame and len(stacks[-1][1]) < 100:
+                    stacks[-1][1].append((frame.f_code, frame.f_lineno))
+                    frame = frame.f_back
+        frame = None
+        known = getattr(sys.modules.get("threading"), "_active", {})
+        text = ["Timeout (look)"]
+        for ident, frames in stacks:
+            text.append("Thread 0x%x [%s] (most recent call first):" % (ident, getattr(known.get(ident), "name", "")))
+            text += ['  File "%s", line %s in %s' % (c.co_filename, n or "???", c.co_name) for c, n in frames]
+        put("\\n".join(text) + "\\n")
+    def watch(stop, gone):
+        s.ident, s.tid = _thread.get_ident(), getattr(_thread, "get_native_id", int)()
+        try:
+            while True:
+                if not s.theirs:
+                    arm(every + max(every, 1), repeat=True, file=s.f)
+                if stop.acquire(timeout=every):
+                    break
+                look()
+        except Exception:  # the program closed the file
+            pass
+        finally:
+            if not s.theirs:
+                disarm()
+            gone.release()
+    def start():
+        s.stop, s.gone = _thread.allocate_lock(), _thread.allocate_lock()
+        s.stop.acquire()
+        s.gone.acquire()
+        _thread.start_new_thread(watch, (s.stop, s.gone))
+    def end():
+        stop, s.stop = s.stop, None
+        if stop:
+            stop.release()
+            s.gone.acquire(timeout=2)
+            for _ in range(100):  # Python warns when it forks with a second thread, and the thread is still there for a moment
+                if not os.path.exists("/proc/self/task/%s" % s.tid):
+                    break
+                time.sleep(.0001)
+    # A thread does not live on in a forked child, so it stops before each fork. A parent that forks all the time would never be looked at; when
+    # a look is due, it is taken here.
+    def before():
+        s.forks += 1
+        end()
     def after():
-        f = faulthandler._stuck_file
-        if time.monotonic() - last[0] > every:
-            f.write("Timeout (fork)\\n")
-            f.flush()
-            faulthandler.dump_traceback(file=f)
-            last[0] = time.monotonic()
-        faulthandler.dump_traceback_later(every, repeat=True, file=f)
+        s.forks -= 1
+        if not s.forks:
+            if time.monotonic() - s.last > every:
+                s.ident = 0
+                look()
+            start()
+    # the timer is the program's when it wants it
+    def dump_traceback_later(*a, **k):
+        s.theirs = True
+        return arm(*a, **k)
+    def cancel_dump_traceback_later():
+        if s.theirs:
+            s.theirs = False
+            disarm()
+    faulthandler.dump_traceback_later, faulthandler.cancel_dump_traceback_later = dump_traceback_later, cancel_dump_traceback_later
+    def child():
+        s.stop = None
+        try:
+            begin()
+        except OSError:  # the run it belonged to is over
+            s.forks = 1 << 30
+    def leave():
+        end()
+        os.ftruncate(s.f, 0)  # it ended by itself, so it is not what hangs
+    begin()
+    atexit.register(leave)
     if hasattr(os, "register_at_fork"):
-        os.register_at_fork(before=faulthandler.cancel_dump_traceback_later, after_in_parent=after, after_in_child=look)
+        os.register_at_fork(before=before, after_in_parent=after, after_in_child=child)
 try:
     _stuck()
 except Exception:
@@ -119,19 +205,19 @@ def thread_lines(names, frames, over_time, lib):
     return out
 
 
-def report(folder, out):
+def report(folder, out, stale=1e9):
     alike = {}  # processes that stand in the same places, as the idle workers of a pool do, are told once
     for p in folder.glob("*.txt"):
         head, all_looks = looks(p.read_text(encoding="utf-8", errors="replace"))
-        if not all_looks:
+        if not all_looks or time.time() - p.stat().st_mtime > stale:  # the second: it was ended before the limit
             continue
-        began, cmd, lib = json.loads(head)
+        began, cmd, lib = ast.literal_eval(head)
         lib, groups = os.path.normcase(lib) + os.sep, collections.defaultdict(list)
         for key, frames in all_looks[-1].items():
             if frames:
                 groups[tuple(frames[:40])].append(key)
         lines = [x for frames, keys in groups.items()
-                 for x in thread_lines([k[1] for k in keys], frames, [t.get(keys[0]) for t in all_looks], lib)]
+                 for x in thread_lines([k[1] for k in keys], frames, [next((f for k, f in t.items() if k[0] == keys[0][0]), None) for t in all_looks], lib)]
         place = tuple(sorted(groups))
         first = alike.setdefault(place, [began, cmd, lines, []])
         first[3].append(p.stem)
@@ -161,13 +247,14 @@ def main(argv=None):
         (d / "hook").mkdir()
         (d / "hook" / "sitecustomize.py").write_text(HOOK, encoding="utf-8")
         path = os.pathsep.join(x for x in (str(d / "hook"), os.environ.get("PYTHONPATH")) if x)
-        env = {**os.environ, "PYTHONPATH": path, "PYTHONUNBUFFERED": "1", "STUCK_DIR": str(d), "STUCK_EVERY": str(max(0.05, limit / (LOOKS + 0.5)))}
+        every = max(0.05, limit / (LOOKS + 0.5))
+        env = {**os.environ, "PYTHONPATH": path, "PYTHONUNBUFFERED": "1", "STUCK_DIR": str(d), "STUCK_EVERY": str(every)}
         try:
             return run_limited(cmd, limit, stdin=None, env=env).returncode
         except subprocess.TimeoutExpired:
             sys.stdout.flush()
             print(f"\nstuck.py: ended after {limit:g} s", file=sys.stderr)
-            report(d, sys.stderr)
+            report(d, sys.stderr, 3 * every + 5)
             return 124
         except OSError as e:
             print(f"stuck.py: cannot start {a[1]}: {e}", file=sys.stderr)
