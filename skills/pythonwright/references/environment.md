@@ -19,6 +19,12 @@ When probing for a module, run the probe from a clean folder: a stray `torch/` f
 
 stdout is **cp1252 in Git Bash** and utf-8 in PowerShell; `PYTHONUTF8` is not set. Printing non-ASCII from Git Bash raises `UnicodeEncodeError`. Run with `PYTHONUTF8=1 py -3.14 x.py` or `-X utf8`, and in scripts you write call `sys.stdout.reconfigure(encoding="utf-8")`. Open files with `encoding="utf-8"` always. (row 5)
 
+## Output in a file
+
+Python writes to a console line by line, but into a file or a pipe in blocks of thousands of letters. A program that prints a step every half second, stopped after 2.2 s, had left 0 bytes; with `-u`, or `flush=True` in the print, it had left all 5 lines. A restart of the PC ate a whole part of a long run that way. Of 732 Python runs that agents started in the background here up to 2027-01-01, about 630 had neither `-u` nor `PYTHONUNBUFFERED`.
+
+`python -u x.py`, or `PYTHONUNBUFFERED=1` in front of a command that starts Python for you (a test runner, `uv run`). `stuck.py` sets it. It costs time only when a program prints a lot: 200,000 lines took 1.7 s in place of 0.3 s. `PYTHONUNBUFFERED=1` in the `env` of Claude Code's `settings.json` makes it the default for every run; that is the owner's setting, so ask first.
+
 ## No program and nothing to read
 
 `python -`, a bare `python` and `python -i x.py` never end in an agent's shell on Windows. The input there is the null device, also without `< /dev/null`, and Windows counts it as a terminal: `sys.stdin.isatty()` is True. So Python shows its prompt instead of reading an empty program. The prompt of 3.13 to 3.14.10 fails on it and starts again, about 4 MB of traceback a second, which fills a drive when the output goes to a file. 3.12 and older, 3.14.11 and 3.15.0 end at once, and so does `PYTHON_BASIC_REPL=1`. The hook refuses such a call. For the same reason a script must not take `isatty()` as proof that somebody is there to answer. (measured 2026-12-29 on 3.9.25, 3.12.14, 3.13.15, 3.14.6 to 3.14.11 and 3.15.0; a 3.13 after .15 was not tried. `py -3.14` here is 3.14.6: an update ends the fault)

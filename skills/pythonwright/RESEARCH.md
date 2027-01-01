@@ -60,6 +60,13 @@ Best sources (primary first): <official docs / changelog / official forums of th
 
 Newest first. One entry per material finding. `Track` is subject, tooling, practice, or testing. Full per-library findings with sources and dates: [ai-docs/notes/research/](../../ai-docs/notes/research/).
 
+### R-20270101-1 · 2027-01-01 · Output that never reached its file
+- Summary: a program that prints each half second, stopped after 2.2 s: 0 bytes in the file, 40 bytes (5 lines) with `-u` or `flush=True`. In the owner's transcripts about 630 of 732 background runs of Python had no `-u`. 200,000 printed lines take 0.3 s buffered and 1.7 s with `-u`. Measured with Python 3.14 on Windows. And `nargs="+"` without `action="extend"`: the last `--pr` wins without a message (86 such options in 39 files of 30 of his repositories).
+- Track: practice
+- Sources: own measurements
+- Magnitude: 0.1
+- Applied: C-20270101-1
+
 ### R-20261231-1 · 2026-12-31 · Where did it stand when time ran out
 - Summary: from Dmitry Vostokov, Python Debugging for AI, Machine Learning, and Cloud Computing, 2024 (ch. 3, 12): name the class of the failure first, and take the stacks of all threads of a hanging process before ending it. The book does it with a memory dump and a native debugger; `faulthandler` of the standard library gives the Python lines without either. Need: of 99,730 shell calls in the owner's transcripts 26 ran out of time, 16 of them with Python in the command, and none said where. A crash without a traceback: one real case, so no rule for it.
 - Tried on a deadlock of two threads (both lines named), a pool with one worker in a socket, a pattern of our own hook that took 4 s on a long input (the line named), and held out, loguru before the fix in its pull request 720 with the test of that fix: the log call inside a `__del__` inside a sink, and the lock it waits for, on one page. Python 3.9 to 3.14 on Windows.
