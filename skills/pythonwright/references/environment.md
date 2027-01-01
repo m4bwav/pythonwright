@@ -23,7 +23,7 @@ stdout is **cp1252 in Git Bash** and utf-8 in PowerShell; `PYTHONUTF8` is not se
 
 Python writes to a console line by line, but into a file or a pipe in blocks of thousands of letters. A program that prints a step every half second, stopped after 2.2 s, had left 0 bytes; with `-u`, or `flush=True` in the print, it had left all 5 lines. A restart of the PC ate a whole part of a long run that way. Of 732 Python runs that agents started in the background here up to 2027-01-01, about 630 had neither `-u` nor `PYTHONUNBUFFERED`.
 
-`python -u x.py`, or `PYTHONUNBUFFERED=1` in front of a command that starts Python for you (a test runner, `uv run`). `stuck.py` sets it. It costs time only when a program prints a lot: 200,000 lines took 1.7 s in place of 0.3 s. `PYTHONUNBUFFERED=1` in the `env` of Claude Code's `settings.json` makes it the default for every run; that is the owner's setting, so ask first.
+`python -u x.py`, or `PYTHONUNBUFFERED=1` in front of a command that starts Python for you (a test runner, `uv run`, a script that runs another script): `-u` holds for that one process only, the variable for its children too. `stuck.py` sets it. It costs time only when a program prints a lot: 200,000 lines took 1.7 s in place of 0.3 s. `PYTHONUNBUFFERED=1` in the `env` of Claude Code's `settings.json` makes it the default for every run; that is the owner's setting, so ask first.
 
 ## No program and nothing to read
 
