@@ -15,6 +15,7 @@ Every rule below traces to a failure class mined from 33,544 Python tool calls i
 4. **Every script you write that reads, writes or prints text:** `open(..., encoding="utf-8")`, and `sys.stdout.reconfigure(encoding="utf-8")` at the top. Git Bash stdout is cp1252, so `print` of non-ASCII crashes and default `open` writes mojibake.
 5. **Look before parsing:** print the keys of an unfamiliar JSON object before indexing into it; check the exit code and that output is non-empty before `json.loads`.
 6. **A run that may hang or take too long: `python <this folder>/scripts/stuck.py 90 python x.py`** in place of `timeout 90 python x.py`, with a limit below the shell tool's own. At the limit it says which line of your code each thread stood on; `timeout` leaves you guessing.
+7. **A long run in the background or into a file: `python -u x.py > out.txt`**, and one print per step. Without `-u` the file stays empty until the program ends, looks like a hang, and holds nothing when the run is cut off ([more](references/environment.md#output-in-a-file)).
 
 ## Environment
 

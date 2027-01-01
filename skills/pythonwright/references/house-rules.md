@@ -20,6 +20,11 @@ From 20 of the owner's existing plugin scripts ([survey](../../../ai-docs/notes/
 - State the minimum version in the docstring, "Python 3.9+" (7).
 - pathlib over `os.path` (12 vs 13: mixed, so match the file you edit).
 
+## An option that takes several values
+
+- `add_argument("--pr", nargs="+", action="extend")`. With `nargs` alone, `--pr A --pr B` keeps only B and says nothing: a command here lost five of six links that way. With `extend` both `--pr A B` and `--pr A --pr B` work.
+- A `default=["x"]` stays in front of what the user gives with `extend` and `append`. Leave the default at None and fill it in after parsing.
+
 ## A time limit on another program
 
 - `subprocess.run(..., timeout=N)` ends only the process it started. With `shell=True`, npm, a `.cmd` or a program that starts others, the work goes on after the limit. On Windows a call that captures output does not even come back before the work is done: a limit of 2 s on a program of 12 s came back after 12.1 s. A test run left like that held 150 GB of memory for two hours.

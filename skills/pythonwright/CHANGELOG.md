@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20270101-1 · 2027-01-01 · Long runs with their output in a file, options with several values (0.5.1)
+- because: R-20270101-1; runs looked hung or left nothing behind, and repeated options lost values without a word
+- files: SKILL.md (Habits, 7), references/environment.md (Output in a file), references/house-rules.md (An option that takes several values), version files
+- `python -u` for a run in the background or into a file, `action="extend"` beside `nargs`.
+
 ### C-20261231-2 · 2026-12-31 · stuck.py: where a program hangs (0.5.0)
 - because: R-20261231-1; the plugin said how to end a program that runs too long and nothing about finding out where it stood
 - files: scripts/stuck.py (new), SKILL.md (Habits, 6), references/house-rules.md (A program that hangs), tests/test_stuck.py, README.md
